@@ -202,7 +202,53 @@
     });
     // todo
 
-    let listaCalcoli = []
+    type typeObjectCalcolo = {
+        value: number;
+        info: string;
+        sign: "+" | "-";
+    };
+
+    let listaCalcoli: typeObjectCalcolo[] = $derived.by(() => {
+        return [
+            {
+                value: pagaBaseOreOrdinarie,
+                info:
+                    "paga base per " +
+                    oreOrdinarieLavorate +
+                    "ore ordinarie lavorate (" +
+                    giorniWeekendNotteOrdinariLavorati +
+                    "giorni) a " +
+                    euroLordiOraOrdinaria.toFixed(2) +
+                    "€ ogni ora",
+                sign: "+",
+            },
+            {
+                value: pagaBaseOreSupplementari,
+                sign: "+",
+                info: "paga base per " + oreSupplementariLavorati + "ore supplementari (" + +
+                    giorniTurniSupplementariLavorati +
+                    "giorni) a " +
+                    euroLordiOraStraordinaria.toFixed(2) +
+                    "€ ogni ora"
+            },
+            {
+                value: euroMaggiorazioniOreOrdinarie,
+                sign: "+",
+                info: "maggiorazione turno notte ordinario (venerdi, sabato, domenica) al 50%"
+            },
+            {
+                value: euroMaggiorazioniOreSupplementari,
+                sign: "+",
+                info: "maggiorazione per turno supplementare (18%)"
+            },
+            {
+                value: euroMaggiorazioniOreNotteSupplementari,
+                sign: "+",
+                info: "maggiorazione per turno notte nei giorni supplementari (25%)"
+            },
+            
+        ];
+    });
 </script>
 
 {#snippet viewGiorniNumber(key: string, value: number)}
@@ -217,16 +263,18 @@
 
 {#snippet aggiungi(value: number | string, descrizione: string)}
     <div class=" bg-green-100 p-2 px-4 flex items-baseline gap-2">
-        <span class="font-extrabold text-3xl text-green-600"> +{value}€:</span>
+        <span class="font-extrabold text-3xl text-green-600">
+            +{Number(value).toFixed(2)}€:
+        </span>
         <span class="text-green-700 text-xl">{descrizione}</span>
     </div>
 {/snippet}
 
 {#snippet sottrai(value: number | string, descrizione: string)}
-    <div
-        class="bg-red-100 p-2 px-4 flex flex-row-reverse items-baseline gap-2"
-    >
-        <span class="font-extrabold text-3xl text-red-600">: -{value}€</span>
+    <div class="bg-red-100 p-2 px-4 flex flex-row-reverse items-baseline gap-2">
+        <span class="font-extrabold text-3xl text-red-600">
+            : -{Number(value).toFixed(2)}€
+        </span>
         <span class="text-red-700 text-xl">{descrizione}</span>
     </div>
 {/snippet}
@@ -285,7 +333,12 @@
     </Card>
 
     <Card class="grid gap-1!">
-        {@render aggiungi(pagaBaseOreOrdinarie.toFixed(2), `paga base per ${oreOrdinarieLavorate} ore ordinarie lavorate (${giorniWeekendNotteOrdinariLavorati} giorni) a ${euroLordiOraOrdinaria.toFixed(2) ogni ora}`)}
-        {@render sottrai(10, "bro")}
+        {#each listaCalcoli as thisObj}
+            {#if thisObj.sign == "+"}
+                {@render aggiungi(thisObj.value, thisObj.info)}
+            {:else if thisObj.sign == "-"}
+                {@render sottrai(thisObj.value, thisObj.info)}
+            {/if}
+        {/each}
     </Card>
 </main>
