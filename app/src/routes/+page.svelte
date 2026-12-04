@@ -13,12 +13,18 @@
 
     const date = new Date();
 
-    let meseScelto = $state(date.getMonth() + 1); // default è l'attuale mese;
-    let annoScelto = $state(date.getFullYear());
-
-    let stringaDataScelta: string = $derived.by(() => {
+    const thisMonthDateString = () => {
+        const meseScelto = date.getMonth() + 1;
+        const annoScelto = date.getFullYear();
         return annoScelto + "-" + meseScelto;
-    });
+    };
+
+    let stringaDataScelta = $state(thisMonthDateString());
+    
+    let meseScelto = $derived.by(() => {
+        // dopo facciamo split e prendiamo il secondo numero
+    })
+    let annoScelto = $state(); // qua il primo
 
     $effect(() => {
         console.log(stringaDataScelta);
