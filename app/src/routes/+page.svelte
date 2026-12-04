@@ -71,17 +71,11 @@
         });
 
         return {
-            maxWeekend, 
-            maxFeriali
-        }
+            maxWeekend,
+            maxFeriali,
+        };
     });
 
-    console.log(conteggioTipoGiorni);
-
-    let maxGiorniSupplementari = $derived.by(() => {
-        const maxGiorniAlMese = lunghezzaMaxThisMese;
-        return maxGiorniAlMese - giorniWeekendNotteOrdinariLavorati;
-    });
 
     const orePerTurnoNotte = 7.5;
 
@@ -196,8 +190,21 @@
 
 <main class="p-4 gap-4 grid">
     <Card>
-        <input type="month" bind:value={stringaDataScelta} />
+        <span>mese <br> stipendio</span>
+        <input
+            type="month"
+            bind:value={stringaDataScelta}
+            oninput={() => {
+                const isWrongValue =
+                    giorniTurniSupplementariLavorati >
+                    conteggioTipoGiorni.maxFeriali;
+                if (!isWrongValue) return;
+                giorniTurniSupplementariLavorati =
+                    conteggioTipoGiorni.maxFeriali;
+            }}
+        />
     </Card>
+
     <Card>
         {@render viewGiorniNumber(
             "ordinari",
@@ -207,15 +214,9 @@
         <input
             type="range"
             min={1}
-            max={15}
+            max={conteggioTipoGiorni.maxWeekend}
             class="flex-1"
             bind:value={giorniWeekendNotteOrdinariLavorati}
-            oninput={() => {
-                const isWrongValue =
-                    giorniTurniSupplementariLavorati > maxGiorniSupplementari;
-                if (!isWrongValue) return;
-                giorniTurniSupplementariLavorati = maxGiorniSupplementari;
-            }}
             step={1}
             list="giorniWeekendNotteOrdinariLavorati"
         />
@@ -233,7 +234,7 @@
         <input
             type="range"
             min={0}
-            max={maxGiorniSupplementari}
+            max={conteggioTipoGiorni.maxFeriali}
             class="flex-1"
             bind:value={giorniTurniSupplementariLavorati}
             step={1}
