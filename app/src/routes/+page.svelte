@@ -10,6 +10,21 @@
 
     let giorniWeekendNotteOrdinariLavorati = $state(12);
     let giorniTurniSupplementariLavorati = $state(0);
+
+    const date = new Date();
+
+    let meseScelto = $state(date.getMonth() + 1); // default è l'attuale mese;
+    let annoScelto = $state(date.getFullYear());
+
+    let stringaDataScelta: string = $derived.by(() => {
+        return annoScelto + "-" + meseScelto;
+    });
+
+    $effect(() => {
+        console.log(stringaDataScelta);
+    })
+
+    let thisStipendioMonth = 0;
     let giorniQuestoMese = 30;
 
     let maxGiorniSupplementari = $derived.by(() => {
@@ -20,78 +35,100 @@
     const orePerTurnoNotte = 7.5;
 
     let oreOrdinarieLavorate = $derived.by(() => {
-        return giorniWeekendNotteOrdinariLavorati*orePerTurnoNotte;
+        return giorniWeekendNotteOrdinariLavorati * orePerTurnoNotte;
     });
 
     let oreSupplementariLavorati = $derived.by(() => {
-        return giorniTurniSupplementariLavorati*orePerTurnoNotte;
+        return giorniTurniSupplementariLavorati * orePerTurnoNotte;
     });
 
     let pagaBaseOreOrdinarie = $derived.by(() => {
-        return euroLordiOraOrdinaria*oreOrdinarieLavorate;
-    })
+        return euroLordiOraOrdinaria * oreOrdinarieLavorate;
+    });
 
     let pagaBaseOreSupplementari = $derived.by(() => {
-        return euroLordiOraStraordinaria*oreSupplementariLavorati
-    })
+        return euroLordiOraStraordinaria * oreSupplementariLavorati;
+    });
 
-    const percentualeMaggiorazioneOreOrdinarie = 50/100;
+    const percentualeMaggiorazioneOreOrdinarie = 50 / 100;
 
     let euroMaggiorazioniOreOrdinarie = $derived.by(() => {
-        return pagaBaseOreOrdinarie*percentualeMaggiorazioneOreOrdinarie;
+        return pagaBaseOreOrdinarie * percentualeMaggiorazioneOreOrdinarie;
     });
 
-    const percentualeMaggiorazioneOreSupplementari = 18/100;
+    const percentualeMaggiorazioneOreSupplementari = 18 / 100;
 
     let euroMaggiorazioniOreSupplementari = $derived.by(() => {
-        return pagaBaseOreSupplementari*percentualeMaggiorazioneOreSupplementari;
+        return (
+            pagaBaseOreSupplementari * percentualeMaggiorazioneOreSupplementari
+        );
     });
 
-    const percentualeMaggiorazioneOreNotteSupplementari = 25/100;
+    const percentualeMaggiorazioneOreNotteSupplementari = 25 / 100;
 
     let euroMaggiorazioniOreNotteSupplementari = $derived.by(() => {
-        return pagaBaseOreSupplementari*percentualeMaggiorazioneOreNotteSupplementari;
+        return (
+            pagaBaseOreSupplementari *
+            percentualeMaggiorazioneOreNotteSupplementari
+        );
     });
 
     let euroLordiOreLavorateOrdinarieBeforeTax = $derived.by(() => {
-        return pagaBaseOreOrdinarie+euroMaggiorazioniOreOrdinarie;
+        return pagaBaseOreOrdinarie + euroMaggiorazioniOreOrdinarie;
     });
 
-    let euroLordiOreLavorateSupplementariBeforeTax= $derived.by(() => {
-        return pagaBaseOreSupplementari+euroMaggiorazioniOreNotteSupplementari+euroMaggiorazioniOreSupplementari;
+    let euroLordiOreLavorateSupplementariBeforeTax = $derived.by(() => {
+        return (
+            pagaBaseOreSupplementari +
+            euroMaggiorazioniOreNotteSupplementari +
+            euroMaggiorazioniOreSupplementari
+        );
     });
 
     let euroLordiOreLavorateTotaliBeforeTax = $derived.by(() => {
-        return euroLordiOreLavorateOrdinarieBeforeTax+euroLordiOreLavorateSupplementariBeforeTax;
+        return (
+            euroLordiOreLavorateOrdinarieBeforeTax +
+            euroLordiOreLavorateSupplementariBeforeTax
+        );
     });
 
-    const percentualeTassaPensioneInps = 9.19/100;
+    const percentualeTassaPensioneInps = 9.19 / 100;
 
     let euroTassaPensioneInps = $derived.by(() => {
-        return euroLordiOreLavorateTotaliBeforeTax*percentualeTassaPensioneInps;
+        return (
+            euroLordiOreLavorateTotaliBeforeTax * percentualeTassaPensioneInps
+        );
     });
 
-    const percentualeTassaPossibileFuturaCassaIntegrazione = 0.15/100;
+    const percentualeTassaPossibileFuturaCassaIntegrazione = 0.15 / 100;
 
     let euroTassaPossibileFuturaCassaIntegrazione = $derived.by(() => {
-        return euroLordiOreLavorateTotaliBeforeTax*percentualeTassaPossibileFuturaCassaIntegrazione;
+        return (
+            euroLordiOreLavorateTotaliBeforeTax *
+            percentualeTassaPossibileFuturaCassaIntegrazione
+        );
     });
 
     let euroTasseTotaliSulLordoDaPagare = $derived.by(() => {
-        return euroTassaPensioneInps+euroTassaPossibileFuturaCassaIntegrazione;
+        return (
+            euroTassaPensioneInps + euroTassaPossibileFuturaCassaIntegrazione
+        );
     });
 
     let euroLordiAfterInpsCassaIntegrazioneTax = $derived.by(() => {
-        return euroLordiOreLavorateTotaliBeforeTax-euroTasseTotaliSulLordoDaPagare;
+        return (
+            euroLordiOreLavorateTotaliBeforeTax -
+            euroTasseTotaliSulLordoDaPagare
+        );
     });
 
-    const percentualeTassaIRPEF = 23/100;
+    const percentualeTassaIRPEF = 23 / 100;
 
     let euroTassaIRPEFLorda = $derived.by(() => {
-        return euroLordiAfterInpsCassaIntegrazioneTax*percentualeTassaIRPEF;
+        return euroLordiAfterInpsCassaIntegrazioneTax * percentualeTassaIRPEF;
     });
 
-/*     let euroLordiAfterIRPEFtax = $derived.by(() => {
+    /*     let euroLordiAfterIRPEFtax = $derived.by(() => {
         return euroLordiAfterInpsCassaIntegrazioneTax-euroTassaIRPEF;
     }); */
 </script>
@@ -107,6 +144,9 @@
 {/snippet}
 
 <main class="p-4 gap-4 grid">
+    <Card>
+        <input type="month" bind:value={stringaDataScelta} />
+    </Card>
     <Card>
         {@render viewGiorniNumber(
             "ordinari",
@@ -137,10 +177,7 @@
     </Card>
 
     <Card>
-        {@render viewGiorniNumber(
-            "straord",
-            giorniTurniSupplementariLavorati,
-        )}
+        {@render viewGiorniNumber("straord", giorniTurniSupplementariLavorati)}
 
         <input
             type="range"
@@ -152,5 +189,10 @@
         />
     </Card>
 
-<Card>{oreOrdinarieLavorate} {euroLordiOraOrdinaria} {euroLordiOraStraordinaria} {euroMaggiorazioniOreOrdinarie}</Card>
+    <Card>
+        {oreOrdinarieLavorate}
+        {euroLordiOraOrdinaria}
+        {euroLordiOraStraordinaria}
+        {euroMaggiorazioniOreOrdinarie}
+    </Card>
 </main>
