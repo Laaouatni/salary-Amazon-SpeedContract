@@ -9,20 +9,23 @@
     const SETTIMANE_ALL_ANNO = GIORNI_ALL_ANNO / GIORNI_ALLA_SETTIMANA; // 52
     const SETTIMANE_AL_MESE = SETTIMANE_ALL_ANNO / MESI_ALL_ANNO; // 4.33
 
+    const maxOreAlMeseTeorici =
+        MAX_ORE_SETTIMANALI_ORDINARIE * SETTIMANE_AL_MESE;
+
     const pagaBaseEuroTeorici = 1914.9;
-    const maxOreAlMeseTeorici = MAX_ORE_SETTIMANALI_ORDINARIE * SETTIMANE_AL_MESE;
 
     const euroLordiOraOrdinaria = pagaBaseEuroTeorici / maxOreAlMeseTeorici;
-    const euroLordiOraStraordinaria = pagaBaseEuroTeorici / (maxOreAlMeseTeorici - 1);
+    const euroLordiOraStraordinaria =
+        pagaBaseEuroTeorici / (maxOreAlMeseTeorici - 1);
 
     let giorniWeekendNotteOrdinariLavorati = $state(12);
     let giorniTurniSupplementariLavorati = $state(0);
 
-    const date = new Date();
+    const thisDate = new Date();
 
     const thisMonthDateString = () => {
-        const meseScelto = date.getMonth() + 1;
-        const annoScelto = date.getFullYear();
+        const meseScelto = thisDate.getMonth() + 1;
+        const annoScelto = thisDate.getFullYear();
         return annoScelto + "-" + meseScelto;
     };
 
@@ -39,6 +42,41 @@
     let lunghezzaMaxThisMese = $derived.by(() => {
         return new Date(annoScelto, meseScelto, 0).getDate();
     });
+
+    let conteggioTipoGiorni = $derived.by(() => {
+        let maxWeekend = 0;
+        let maxFeriali = 0;
+
+        new Array(lunghezzaMaxThisMese).fill(null).forEach((_, thisGiorno) => {
+            const selectedGiorno = new Date(
+                annoScelto,
+                meseScelto - 1,
+                thisGiorno,
+            ).getDay();
+
+            const VENERDI = 5;
+            const SABATO = 6;
+            const DOMENICA = 0;
+
+            switch (selectedGiorno) {
+                case VENERDI:
+                case SABATO:
+                case DOMENICA:
+                    maxWeekend++;
+                    break;
+                default:
+                    maxFeriali++;
+                    break;
+            }
+        });
+
+        return {
+            maxWeekend, 
+            maxFeriali
+        }
+    });
+
+    console.log(conteggioTipoGiorni);
 
     let maxGiorniSupplementari = $derived.by(() => {
         const maxGiorniAlMese = lunghezzaMaxThisMese;
