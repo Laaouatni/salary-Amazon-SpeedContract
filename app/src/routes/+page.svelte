@@ -11,14 +11,24 @@
 
     let giorniWeekendNotteOrdinariLavorati = $state(12);
     let giorniTurniSupplementariLavorati = $state(0);
+
+    let maxGiorniSupplementari = $derived.by(() => {
+        const maxGiorniAlMese = 31;
+        return maxGiorniAlMese-giorniWeekendNotteOrdinariLavorati;
+    });
 </script>
+
 
 <main class="p-4 gap-4 grid">
     <Card>
-        <div>
-            <span>Giorni ordinari lavorati:</span>
-            <b>{giorniWeekendNotteOrdinariLavorati}</b>
+        <div class="flex gap-2">
+            <div>
+                <div>Gg. lavoro</div>
+                <div>ORDINARI</div>
+            </div>
+            <b class="text-5xl">{giorniWeekendNotteOrdinariLavorati}</b>
         </div>
+        
 
         <input
             type="range"
@@ -26,6 +36,11 @@
             max={15}
             class="flex-1"
             bind:value={giorniWeekendNotteOrdinariLavorati}
+            oninput={() => {
+                const isWrongValue = giorniTurniSupplementariLavorati > maxGiorniSupplementari;
+                if(!isWrongValue) return;
+                giorniTurniSupplementariLavorati = maxGiorniSupplementari;
+            }}
             step={1}
             list="giorniWeekendNotteOrdinariLavorati"
         />
@@ -36,4 +51,22 @@
             {/each}
         </datalist>
     </Card>
+
+    <Card>
+        <div>
+            <span>Giorni SUPPLEMENTARI lavorati:</span>
+            <b>{giorniTurniSupplementariLavorati}</b>
+        </div>
+
+        <input
+            type="range"
+            min={0}
+            max={maxGiorniSupplementari}
+            class="flex-1"
+            bind:value={giorniTurniSupplementariLavorati}
+            step={1}
+        />
+    </Card>
+
+
 </main>
