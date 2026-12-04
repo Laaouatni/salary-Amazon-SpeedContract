@@ -246,7 +246,10 @@
                 sign: "+",
                 info: "maggiorazione per turno notte nei giorni supplementari (25%)"
             },
-            
+            {
+                
+            }
+
         ];
     });
 </script>
@@ -278,6 +281,16 @@
         <span class="text-red-700 text-xl">{descrizione}</span>
     </div>
 {/snippet}
+
+{#snippet uguale(value: number | string, descrizione: string)}
+    <div class="bg-blue-100 p-2 px-4 flex items-baseline gap-2">
+        <span class="font-extrabold text-3xl text-blue-600">
+            = {Number(value).toFixed(2)}€: 
+        </span>
+        <span class="text-red-700 text-xl">{descrizione}</span>
+    </div>
+{/snippet}
+
 
 <main class="p-4 gap-4 grid">
     <Card>
@@ -338,6 +351,8 @@
                 {@render aggiungi(thisObj.value, thisObj.info)}
             {:else if thisObj.sign == "-"}
                 {@render sottrai(thisObj.value, thisObj.info)}
+            {:else if thisObj.sign == "="}
+                {@render uguale(thisObj.value, thisObj.info)}
             {/if}
         {/each}
     </Card>
