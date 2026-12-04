@@ -14,21 +14,26 @@
 
     let maxGiorniSupplementari = $derived.by(() => {
         const maxGiorniAlMese = 31;
-        return maxGiorniAlMese-giorniWeekendNotteOrdinariLavorati;
+        return maxGiorniAlMese - giorniWeekendNotteOrdinariLavorati;
     });
 </script>
 
+{#snippet viewGiorniNumber(key: string, value: number)}
+    <div class="flex gap-2">
+        <div>
+            <div>Gg. lavoro</div>
+            <div>{key.toUpperCase()}</div>
+        </div>
+        <b class="text-5xl">{value}</b>
+    </div>
+{/snippet}
 
 <main class="p-4 gap-4 grid">
     <Card>
-        <div class="flex gap-2">
-            <div>
-                <div>Gg. lavoro</div>
-                <div>ORDINARI</div>
-            </div>
-            <b class="text-5xl">{giorniWeekendNotteOrdinariLavorati}</b>
-        </div>
-        
+        {@render viewGiorniNumber(
+            "ordinari",
+            giorniWeekendNotteOrdinariLavorati,
+        )}
 
         <input
             type="range"
@@ -37,8 +42,9 @@
             class="flex-1"
             bind:value={giorniWeekendNotteOrdinariLavorati}
             oninput={() => {
-                const isWrongValue = giorniTurniSupplementariLavorati > maxGiorniSupplementari;
-                if(!isWrongValue) return;
+                const isWrongValue =
+                    giorniTurniSupplementariLavorati > maxGiorniSupplementari;
+                if (!isWrongValue) return;
                 giorniTurniSupplementariLavorati = maxGiorniSupplementari;
             }}
             step={1}
@@ -46,17 +52,17 @@
         />
 
         <datalist id="giorniWeekendNotteOrdinariLavorati">
-            {#each [3,6,9,12,13,14,15] as thisTickNumber}
+            {#each [3, 6, 9, 12, 13, 14, 15] as thisTickNumber}
                 <option value={thisTickNumber}></option>
             {/each}
         </datalist>
     </Card>
 
     <Card>
-        <div>
-            <span>Giorni SUPPLEMENTARI lavorati:</span>
-            <b>{giorniTurniSupplementariLavorati}</b>
-        </div>
+        {@render viewGiorniNumber(
+            "straord",
+            giorniTurniSupplementariLavorati,
+        )}
 
         <input
             type="range"
@@ -67,6 +73,4 @@
             step={1}
         />
     </Card>
-
-
 </main>
