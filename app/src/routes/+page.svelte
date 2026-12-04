@@ -200,6 +200,9 @@
             imponibileFiscaleEuroLordiAfterInpsCassaIntegrTax
         );
     });
+    // todo
+
+    let listaCalcoli = []
 </script>
 
 {#snippet viewGiorniNumber(key: string, value: number)}
@@ -212,14 +215,14 @@
     </div>
 {/snippet}
 
-{#snippet aggiungi(descrizione: string, value: number)}
+{#snippet aggiungi(value: number | string, descrizione: string)}
     <div class=" bg-green-100 p-2 px-4 flex items-baseline gap-2">
         <span class="font-extrabold text-3xl text-green-600"> +{value}€:</span>
         <span class="text-green-700 text-xl">{descrizione}</span>
     </div>
 {/snippet}
 
-{#snippet sottrai(descrizione: string, value: number)}
+{#snippet sottrai(value: number | string, descrizione: string)}
     <div
         class="bg-red-100 p-2 px-4 flex flex-row-reverse items-baseline gap-2"
     >
@@ -282,7 +285,7 @@
     </Card>
 
     <Card class="grid gap-1!">
-        {@render aggiungi("ciao", 10)}
-        {@render sottrai("bro", 10)}
+        {@render aggiungi(pagaBaseOreOrdinarie.toFixed(2), `paga base per ${oreOrdinarieLavorate} ore ordinarie lavorate (${giorniWeekendNotteOrdinariLavorati} giorni) a ${euroLordiOraOrdinaria.toFixed(2) ogni ora}`)}
+        {@render sottrai(10, "bro")}
     </Card>
 </main>
