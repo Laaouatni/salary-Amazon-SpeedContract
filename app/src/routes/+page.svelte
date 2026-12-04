@@ -1,12 +1,19 @@
 <script lang="ts">
     import Card from "#lib/components/Card.svelte";
-    import { constantsCalendario } from "#lib/constants/constantsCalendario.ts";
 
-    const pagaBaseEuro = 1914.9;
-    const oreAlMese = constantsCalendario.ore.ordinarie.maxMensili;
+    const GIORNI_ALLA_SETTIMANA = 7;
+    const GIORNI_ALL_ANNO = 364;
+    const MESI_ALL_ANNO = 12;
+    const MAX_ORE_SETTIMANALI_ORDINARIE = 39;
 
-    const euroLordiOraOrdinaria = pagaBaseEuro / oreAlMese;
-    const euroLordiOraStraordinaria = pagaBaseEuro / (oreAlMese - 1);
+    const SETTIMANE_ALL_ANNO = GIORNI_ALL_ANNO / GIORNI_ALLA_SETTIMANA; // 52
+    const SETTIMANE_AL_MESE = SETTIMANE_ALL_ANNO / MESI_ALL_ANNO; // 4.33
+
+    const pagaBaseEuroTeorici = 1914.9;
+    const maxOreAlMeseTeorici = MAX_ORE_SETTIMANALI_ORDINARIE * SETTIMANE_AL_MESE;
+
+    const euroLordiOraOrdinaria = pagaBaseEuroTeorici / maxOreAlMeseTeorici;
+    const euroLordiOraStraordinaria = pagaBaseEuroTeorici / (maxOreAlMeseTeorici - 1);
 
     let giorniWeekendNotteOrdinariLavorati = $state(12);
     let giorniTurniSupplementariLavorati = $state(0);
@@ -20,21 +27,21 @@
     };
 
     let stringaDataScelta = $state(thisMonthDateString());
-    
+
+    let annoScelto = $derived.by(() => {
+        return Number(stringaDataScelta.split("-")[0]);
+    });
+
     let meseScelto = $derived.by(() => {
-        // dopo facciamo split e prendiamo il secondo numero
-    })
-    let annoScelto = $state(); // qua il primo
+        return Number(stringaDataScelta.split("-")[1]);
+    });
 
-    $effect(() => {
-        console.log(stringaDataScelta);
-    })
-
-    let thisStipendioMonth = 0;
-    let giorniQuestoMese = 30;
+    let lunghezzaMaxThisMese = $derived.by(() => {
+        return new Date(annoScelto, meseScelto, 0).getDate();
+    });
 
     let maxGiorniSupplementari = $derived.by(() => {
-        const maxGiorniAlMese = 31;
+        const maxGiorniAlMese = lunghezzaMaxThisMese;
         return maxGiorniAlMese - giorniWeekendNotteOrdinariLavorati;
     });
 
