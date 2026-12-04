@@ -1,7 +1,6 @@
 <script lang="ts">
     import Card from "#lib/components/Card.svelte";
     import { constantsCalendario } from "#lib/constants/constantsCalendario.ts";
-    import { constantsMaggiorazioniPercentuali } from "#lib/constants/constantsMaggiorazioniPercentuali.ts";
 
     const pagaBaseEuro = 1914.9;
     const oreAlMese = constantsCalendario.ore.ordinarie.maxMensili;
@@ -16,6 +15,66 @@
         const maxGiorniAlMese = 31;
         return maxGiorniAlMese - giorniWeekendNotteOrdinariLavorati;
     });
+
+    const orePerTurnoNotte = 7.5;
+
+    let oreOrdinarieLavorate = $derived.by(() => {
+        return giorniWeekendNotteOrdinariLavorati*orePerTurnoNotte;
+    });
+
+    let oreSupplementariLavorati = $derived.by(() => {
+        return giorniTurniSupplementariLavorati*orePerTurnoNotte;
+    });
+
+    let pagaBaseOreOrdinarie = $derived.by(() => {
+        return euroLordiOraOrdinaria*oreOrdinarieLavorate;
+    })
+
+    let pagaBaseOreSupplementari = $derived.by(() => {
+        return euroLordiOraStraordinaria*oreSupplementariLavorati
+    })
+
+    const percentualeMaggiorazioneOreOrdinarie = 50/100;
+
+    let euroMaggiorazioniOreOrdinarie = $derived.by(() => {
+        return pagaBaseOreOrdinarie*percentualeMaggiorazioneOreOrdinarie;
+    });
+
+    const percentualeMaggiorazioneOreSupplementari = 18/100;
+
+    let euroMaggiorazioniOreSupplementari = $derived.by(() => {
+        return pagaBaseOreSupplementari*percentualeMaggiorazioneOreSupplementari;
+    });
+
+    const percentualeMaggiorazioneOreNotteSupplementari = 25/100;
+
+    let euroMaggiorazioniOreNotteSupplementari = $derived.by(() => {
+        return pagaBaseOreSupplementari*percentualeMaggiorazioneOreNotteSupplementari;
+    });
+
+    let euroLordiOreLavorateOrdinarieBeforeTax = $derived.by(() => {
+        return pagaBaseOreOrdinarie+euroMaggiorazioniOreOrdinarie;
+    });
+
+    let euroLordiOreLavorateSupplementariBeforeTax= $derived.by(() => {
+        return pagaBaseOreSupplementari+euroMaggiorazioniOreNotteSupplementari+euroMaggiorazioniOreSupplementari;
+    });
+
+    let euroLordiOreLavorateTotaliBeforeTax = $derived.by(() => {
+        return euroLordiOreLavorateOrdinarieBeforeTax+euroLordiOreLavorateSupplementariBeforeTax;
+    });
+
+    const percentualeTassaPensioneInps = 9.19/100;
+
+    let euroTassaPensioneInps = $derived.by(() => {
+        return euroLordiOreLavorateTotaliBeforeTax*percentualeTassaPensioneInps;
+    });
+
+    const percentualeTassaPossibileFuturaCassaIntegrazione = 0.15/100;
+
+    let euroTassaPossibileFuturaCassaIntegrazione = $derived.by(() => {
+        return euroLordiOreLavorateTotaliBeforeTax*percentualeTassaPossibileFuturaCassaIntegrazione;
+    })
 </script>
 
 {#snippet viewGiorniNumber(key: string, value: number)}
@@ -73,4 +132,6 @@
             step={1}
         />
     </Card>
+
+<Card>{oreOrdinarieLavorate} {euroLordiOraOrdinaria} {euroLordiOraStraordinaria} {euroMaggiorazioniOreOrdinarie}</Card>
 </main>
