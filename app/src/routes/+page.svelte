@@ -10,6 +10,7 @@
 
     let giorniWeekendNotteOrdinariLavorati = $state(12);
     let giorniTurniSupplementariLavorati = $state(0);
+    let giorniQuestoMese = 30;
 
     let maxGiorniSupplementari = $derived.by(() => {
         const maxGiorniAlMese = 31;
@@ -74,7 +75,25 @@
 
     let euroTassaPossibileFuturaCassaIntegrazione = $derived.by(() => {
         return euroLordiOreLavorateTotaliBeforeTax*percentualeTassaPossibileFuturaCassaIntegrazione;
-    })
+    });
+
+    let euroTasseTotaliSulLordoDaPagare = $derived.by(() => {
+        return euroTassaPensioneInps+euroTassaPossibileFuturaCassaIntegrazione;
+    });
+
+    let euroLordiAfterInpsCassaIntegrazioneTax = $derived.by(() => {
+        return euroLordiOreLavorateTotaliBeforeTax-euroTasseTotaliSulLordoDaPagare;
+    });
+
+    const percentualeTassaIRPEF = 23/100;
+
+    let euroTassaIRPEFLorda = $derived.by(() => {
+        return euroLordiAfterInpsCassaIntegrazioneTax*percentualeTassaIRPEF;
+    });
+
+/*     let euroLordiAfterIRPEFtax = $derived.by(() => {
+        return euroLordiAfterInpsCassaIntegrazioneTax-euroTassaIRPEF;
+    }); */
 </script>
 
 {#snippet viewGiorniNumber(key: string, value: number)}
