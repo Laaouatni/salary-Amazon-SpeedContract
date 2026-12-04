@@ -7,6 +7,7 @@
     const MAX_ORE_SETTIMANALI_ORDINARIE = 39;
 
     const SETTIMANE_ALL_ANNO = GIORNI_ALL_ANNO / GIORNI_ALLA_SETTIMANA; // 52
+
     const SETTIMANE_AL_MESE = SETTIMANE_ALL_ANNO / MESI_ALL_ANNO; // 4.33
 
     const maxOreAlMeseTeorici =
@@ -75,7 +76,6 @@
             maxFeriali,
         };
     });
-
 
     const orePerTurnoNotte = 7.5;
 
@@ -160,7 +160,7 @@
         );
     });
 
-    let euroLordiAfterInpsCassaIntegrazioneTax = $derived.by(() => {
+    let imponibileFiscaleEuroLordiAfterInpsCassaIntegrTax = $derived.by(() => {
         return (
             euroLordiOreLavorateTotaliBeforeTax -
             euroTasseTotaliSulLordoDaPagare
@@ -170,12 +170,36 @@
     const percentualeTassaIRPEF = 23 / 100;
 
     let euroTassaIRPEFLorda = $derived.by(() => {
-        return euroLordiAfterInpsCassaIntegrazioneTax * percentualeTassaIRPEF;
+        return (
+            imponibileFiscaleEuroLordiAfterInpsCassaIntegrTax *
+            percentualeTassaIRPEF
+        );
     });
 
-    /*     let euroLordiAfterIRPEFtax = $derived.by(() => {
-        return euroLordiAfterInpsCassaIntegrazioneTax-euroTassaIRPEF;
-    }); */
+    let detrazioneMese15K = $derived.by(() => {
+        return (1955 * lunghezzaMaxThisMese) / (GIORNI_ALL_ANNO + 1);
+    });
+
+    let euroTassaIRPEFNetta = $derived.by(() => {
+        const result = euroTassaIRPEFLorda - detrazioneMese15K;
+        if (result <= 0) return 0;
+        return result;
+    });
+
+    let exBonusRenziTrattamentoIntegrativo = $derived.by(() => {
+        const hasDiritto = euroTassaIRPEFLorda > detrazioneMese15K - 75;
+        if (!hasDiritto) return 0;
+        return (1200 * lunghezzaMaxThisMese) / (GIORNI_ALL_ANNO + 1);
+    });
+
+    const percentualeCuneo15Kfino20K = 4.8 / 100;
+
+    let indennitaTaglioCuneoFiscale = $derived.by(() => {
+        return (
+            percentualeCuneo15Kfino20K *
+            imponibileFiscaleEuroLordiAfterInpsCassaIntegrTax
+        );
+    });
 </script>
 
 {#snippet viewGiorniNumber(key: string, value: number)}
@@ -188,9 +212,25 @@
     </div>
 {/snippet}
 
+{#snippet aggiungi(descrizione: string, value: number)}
+    <div class=" bg-green-100 p-2 px-4 flex items-baseline gap-2">
+        <span class="font-extrabold text-3xl text-green-600"> +{value}€:</span>
+        <span class="text-green-700 text-xl">{descrizione}</span>
+    </div>
+{/snippet}
+
+{#snippet sottrai(descrizione: string, value: number)}
+    <div
+        class="bg-red-100 p-2 px-4 flex flex-row-reverse items-baseline gap-2"
+    >
+        <span class="font-extrabold text-3xl text-red-600">: -{value}€</span>
+        <span class="text-red-700 text-xl">{descrizione}</span>
+    </div>
+{/snippet}
+
 <main class="p-4 gap-4 grid">
     <Card>
-        <span>mese <br> stipendio</span>
+        <span>mese <br /> stipendio</span>
         <input
             type="month"
             bind:value={stringaDataScelta}
@@ -241,10 +281,8 @@
         />
     </Card>
 
-    <Card>
-        {oreOrdinarieLavorate}
-        {euroLordiOraOrdinaria}
-        {euroLordiOraStraordinaria}
-        {euroMaggiorazioniOreOrdinarie}
+    <Card class="grid gap-1!">
+        {@render aggiungi("ciao", 10)}
+        {@render sottrai("bro", 10)}
     </Card>
 </main>
