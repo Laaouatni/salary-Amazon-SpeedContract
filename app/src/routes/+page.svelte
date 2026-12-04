@@ -247,7 +247,9 @@
                 info: "maggiorazione per turno notte nei giorni supplementari (25%)"
             },
             {
-                
+                value: euroLordiOreLavorateTotaliBeforeTax,
+                sign: "=",
+                info: "euro lordi ore lavorate"
             }
 
         ];
@@ -287,7 +289,7 @@
         <span class="font-extrabold text-3xl text-blue-600">
             = {Number(value).toFixed(2)}€: 
         </span>
-        <span class="text-red-700 text-xl">{descrizione}</span>
+        <span class="text-blue-700 text-xl">{descrizione}</span>
     </div>
 {/snippet}
 
