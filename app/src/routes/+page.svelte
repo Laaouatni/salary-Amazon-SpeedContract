@@ -438,7 +438,7 @@
     {@render baseEuroSnippet(value, descrizione, "blue", "= ", ":", "", "", "")}
 {/snippet}
 
-<main class="p-4 gap-4 grid h-screen">
+<main class="p-4 gap-4 grid h-dvh">
     <Card>
         <span class="text-md">mese stipendio: </span>
         <input
