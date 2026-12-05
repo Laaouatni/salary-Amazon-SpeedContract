@@ -438,7 +438,7 @@
     {@render baseEuroSnippet(value, descrizione, "blue", "= ", ":", "", "", "")}
 {/snippet}
 
-<main class="p-4 gap-4 grid h-dvh">
+<main class="p-4 gap-4 grid h-[100%]">
     <Card>
         <span class="text-md">mese stipendio: </span>
         <input
@@ -511,3 +511,9 @@
         {@render uguale(euroNettiFinale, "euro Netti")}
     </Card>
 </main>
+
+<style>
+    :global(html, body, main) {
+        height: 100%;
+    }
+</style>
