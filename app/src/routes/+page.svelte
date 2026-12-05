@@ -1,6 +1,16 @@
 <script lang="ts">
     import Card from "#lib/components/Card.svelte";
 
+    import {
+        blur,
+        crossfade,
+        draw,
+        fade,
+        fly,
+        scale,
+        slide,
+    } from "svelte/transition";
+
     const GIORNI_ALLA_SETTIMANA = 7;
     const GIORNI_ALL_ANNO = 364;
     const MESI_ALL_ANNO = 12;
@@ -177,8 +187,9 @@
     });
 
     let detrazioneMese15K = $derived.by(() => {
-        const scontoTeorico = (1955 * lunghezzaMaxThisMese) / (GIORNI_ALL_ANNO + 1);
-        if(scontoTeorico>euroTassaIRPEFLorda) return euroTassaIRPEFLorda;
+        const scontoTeorico =
+            (1955 * lunghezzaMaxThisMese) / (GIORNI_ALL_ANNO + 1);
+        if (scontoTeorico > euroTassaIRPEFLorda) return euroTassaIRPEFLorda;
         return scontoTeorico;
     });
 
@@ -187,7 +198,10 @@
     });
 
     let euroLordiAfterPayingIRPEF = $derived.by(() => {
-        return imponibileFiscaleEuroLordiAfterInpsCassaIntegrTax-euroTassaIRPEFNetta;
+        return (
+            imponibileFiscaleEuroLordiAfterInpsCassaIntegrTax -
+            euroTassaIRPEFNetta
+        );
     });
 
     let exBonusRenziTrattamentoIntegrativo = $derived.by(() => {
@@ -204,10 +218,14 @@
             imponibileFiscaleEuroLordiAfterInpsCassaIntegrTax
         );
     });
-    
+
     let euroNettiFinale = $derived.by(() => {
-        return euroLordiAfterPayingIRPEF + exBonusRenziTrattamentoIntegrativo + indennitaTaglioCuneoFiscale;
-    })
+        return (
+            euroLordiAfterPayingIRPEF +
+            exBonusRenziTrattamentoIntegrativo +
+            indennitaTaglioCuneoFiscale
+        );
+    });
 
     type typeObjectCalcolo = {
         value: number;
@@ -232,82 +250,114 @@
             {
                 value: euroMaggiorazioniOreOrdinarie,
                 sign: "+",
-                info: "maggiorazione turno notte ordinario (venerdi, sabato, domenica) al 50%"
+                info: "maggiorazione turno notte ordinario (venerdi, sabato, domenica) al 50%",
             },
             {
                 value: euroLordiOreLavorateOrdinarieBeforeTax,
                 sign: "=",
-                info: "euro lordi ore ordinarie con maggiorazioni incluse"
+                info: "euro lordi ore ordinarie con maggiorazioni incluse",
             },
             {
                 value: pagaBaseOreSupplementari,
                 sign: "+",
-                info: "paga base per " + oreSupplementariLavorati + "ore supplementari (" + +
-                    giorniTurniSupplementariLavorati +
+                info:
+                    "paga base per " +
+                    oreSupplementariLavorati +
+                    "ore supplementari (" +
+                    +giorniTurniSupplementariLavorati +
                     " giorni) a " +
                     euroLordiOraStraordinaria.toFixed(2) +
-                    "€ ogni ora"
+                    "€ ogni ora",
             },
             {
                 value: euroMaggiorazioniOreSupplementari,
                 sign: "+",
-                info: "maggiorazione per turno supplementare (18%)"
+                info: "maggiorazione per turno supplementare (18%)",
             },
             {
                 value: euroMaggiorazioniOreNotteSupplementari,
                 sign: "+",
-                info: "maggiorazione per turno notte nei giorni supplementari (25%)"
+                info: "maggiorazione per turno notte nei giorni supplementari (25%)",
             },
             {
                 value: euroLordiOreLavorateTotaliBeforeTax,
                 sign: "=",
-                info: "euro lordi totali ore lavorate (" + (pagaBaseOreSupplementari+euroMaggiorazioniOreSupplementari+euroMaggiorazioniOreNotteSupplementari).toFixed(2) + "€ in più a causa delle " + oreSupplementariLavorati + " ore supplementari)",
-            }, 
+                info:
+                    "euro lordi totali ore lavorate (" +
+                    (
+                        pagaBaseOreSupplementari +
+                        euroMaggiorazioniOreSupplementari +
+                        euroMaggiorazioniOreNotteSupplementari
+                    ).toFixed(2) +
+                    "€ in più a causa delle " +
+                    oreSupplementariLavorati +
+                    " ore supplementari)",
+            },
             {
                 value: euroTassaPensioneInps,
                 sign: "-",
-                info: "INPS tassa pensione (-" + (percentualeTassaPensioneInps*100) + "% sull'imponibile ovvero euro lordi totale ore lavorate)",
+                info:
+                    "INPS tassa pensione (-" +
+                    percentualeTassaPensioneInps * 100 +
+                    "% sull'imponibile ovvero euro lordi totale ore lavorate)",
             },
             {
                 value: euroTassaPossibileFuturaCassaIntegrazione,
                 sign: "-",
-                info: "FSBS ovvero tassa su una possibile 'Cassa Integrazione' in futuro (-" + (percentualeTassaPossibileFuturaCassaIntegrazione*100)+ "%)",
+                info:
+                    "FSBS ovvero tassa su una possibile 'Cassa Integrazione' in futuro (-" +
+                    percentualeTassaPossibileFuturaCassaIntegrazione * 100 +
+                    "%)",
             },
             {
                 value: imponibileFiscaleEuroLordiAfterInpsCassaIntegrTax,
                 sign: "=",
-                info: "euro lordi rimasti dopo aver pagato INPS e FSBS (circa -" + ((percentualeTassaPensioneInps+percentualeTassaPossibileFuturaCassaIntegrazione)*100)+ "%)"
-            }, 
+                info:
+                    "euro lordi rimasti dopo aver pagato INPS e FSBS (circa -" +
+                    (percentualeTassaPensioneInps +
+                        percentualeTassaPossibileFuturaCassaIntegrazione) *
+                        100 +
+                    "%)",
+            },
             {
                 value: euroTassaIRPEFLorda,
                 sign: "-",
-                info: "IRPEF lorda da pagare (-" + (percentualeTassaIRPEF*100)+ "%)"
+                info:
+                    "IRPEF lorda da pagare (-" +
+                    percentualeTassaIRPEF * 100 +
+                    "%)",
             },
             {
                 value: detrazioneMese15K,
                 sign: "+",
-                info: "sconto IRPEF (detrazione per contratti minori di 15K€)"
+                info: "sconto IRPEF (detrazione per contratti minori di 15K€)",
             },
             {
                 value: euroLordiAfterPayingIRPEF,
                 sign: "=",
-                info: "euro lordi dopo aver pagato IRPEF (-" + (euroTassaIRPEFNetta.toFixed(2)) + "€)",
+                info:
+                    "euro lordi dopo aver pagato IRPEF (-" +
+                    euroTassaIRPEFNetta.toFixed(2) +
+                    "€)",
             },
             {
                 value: exBonusRenziTrattamentoIntegrativo,
                 sign: "+",
-                info: "trattamento integrativo ovvero ex Bonus Renzi"
+                info: "trattamento integrativo ovvero ex Bonus Renzi",
             },
             {
                 value: indennitaTaglioCuneoFiscale,
                 sign: "+",
-                info: "indennità taglio cuneo fiscale (+" + (percentualeCuneo15Kfino20K*100) + "% per 15K fino 20K ipotetici in un anno)"
+                info:
+                    "indennità taglio cuneo fiscale (+" +
+                    percentualeCuneo15Kfino20K * 100 +
+                    "% per 15K fino 20K ipotetici in un anno)",
             },
             {
                 value: euroNettiFinale,
-                sign:"=",
-                info: "euro netti in busta paga"
-            }
+                sign: "=",
+                info: "euro netti in busta paga",
+            },
         ];
     });
 </script>
@@ -332,7 +382,9 @@
 {/snippet}
 
 {#snippet sottrai(value: number | string, descrizione: string)}
-    <div class="ml-10 bg-red-100 p-2 px-4 flex flex-row-reverse items-baseline gap-2">
+    <div
+        class="ml-10 bg-red-100 p-2 px-4 flex flex-row-reverse items-baseline gap-2"
+    >
         <span class="font-extrabold text-3xl text-red-600">
             : -{Number(value).toFixed(2)}€
         </span>
@@ -343,16 +395,15 @@
 {#snippet uguale(value: number | string, descrizione: string)}
     <div class="bg-blue-100 p-2 px-4 flex items-baseline gap-2 flex-1">
         <span class="font-extrabold text-3xl text-blue-600">
-            = {Number(value).toFixed(2)}€: 
+            = {Number(value).toFixed(2)}€:
         </span>
         <span class="text-blue-700 text-xl">{descrizione}</span>
     </div>
 {/snippet}
 
-
 <main class="p-4 gap-4 grid h-screen">
     <Card>
-        <span>mese <br /> stipendio</span>
+        <span>mese stipendio: </span>
         <input
             type="month"
             bind:value={stringaDataScelta}
@@ -405,17 +456,19 @@
 
     <Card class="grid gap-1! overflow-y-scroll">
         {#each listaCalcoli as thisObj, i}
-            {#if thisObj.sign == "+"}
-                {@render aggiungi(thisObj.value, thisObj.info)}
-            {:else if thisObj.sign == "-"}
-                {@render sottrai(thisObj.value, thisObj.info)}
-            {:else if thisObj.sign == "="}
-                {@render uguale(thisObj.value, thisObj.info)}
-            {/if}
+            <div class="hover:scale-x-[1.01] hover:brightness-95 transition duration-200">
+                {#if thisObj.sign == "+"}
+                    {@render aggiungi(thisObj.value, thisObj.info)}
+                {:else if thisObj.sign == "-"}
+                    {@render sottrai(thisObj.value, thisObj.info)}
+                {:else if thisObj.sign == "="}
+                    {@render uguale(thisObj.value, thisObj.info)}
+                {/if}
+            </div>
         {/each}
     </Card>
 
-    <Card>
+    <Card class="zoom-150">
         {@render uguale(euroNettiFinale, "euro Netti")}
     </Card>
 </main>
