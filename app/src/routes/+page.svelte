@@ -1,16 +1,6 @@
 <script lang="ts">
     import Card from "#lib/components/Card.svelte";
 
-    import {
-        blur,
-        crossfade,
-        draw,
-        fade,
-        fly,
-        scale,
-        slide,
-    } from "svelte/transition";
-
     const GIORNI_ALLA_SETTIMANA = 7;
     const GIORNI_ALL_ANNO = 364;
     const MESI_ALL_ANNO = 12;
@@ -262,15 +252,19 @@
 
         if (previsioneRALannua <= scaglioniCuneo[0]) {
             percentualeCuneo = 7.1 / 100;
+            return (percentualeCuneo * imponibileFiscaleEuroLordiAfterInpsCassaIntegrTax);
         }
         if (previsioneRALannua <= scaglioniCuneo[1]) {
-            percentualeCuneo=5.3;
+            percentualeCuneo= 5.3 / 100;
+            return (percentualeCuneo * imponibileFiscaleEuroLordiAfterInpsCassaIntegrTax);
+        }
+        if(previsioneRALannua<= scaglioniCuneo[2]) {
+            percentualeCuneo= 4.8 / 100;
+            return (percentualeCuneo * imponibileFiscaleEuroLordiAfterInpsCassaIntegrTax);
         }
         
-            return (
-                percentualeCuneo *
-                imponibileFiscaleEuroLordiAfterInpsCassaIntegrTax
-            );
+        // todo
+           
     });
 
     let euroNettiFinale = $derived.by(() => {
