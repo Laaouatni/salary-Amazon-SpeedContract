@@ -377,51 +377,34 @@
     descrizione: string,
     thisColor: "green" | "red" | "blue",
     prefixEuro: string,
+    suffixEuro: string,
     twParent: string,
     twEuro: string,
     twDescription: string
 )}
-    <div class="bg-{thisColor}-100 p-2 px-4 flex items-baseline gap-2 {twParent}">
+    <div class="bg-{thisColor}-100 p-2 px-4 flex items-baseline gap-2 flex-1 {twParent}">
         <span class="font-extrabold text-lg text-{thisColor}-600 {twEuro}">
-            {prefixEuro}{Number(value).toFixed(2)}€:
+            {prefixEuro}{Number(value).toFixed(2)}€{suffixEuro}
         </span>
         <span class="text-{thisColor}-700 text-xs {twDescription}">{descrizione}</span>
     </div>
 {/snippet}
 
 {#snippet aggiungi(value: number | string, descrizione: string)}
-    {@render baseEuroSnippet(value, descrizione, "green", "+", "ml-10", "", "")}
-    <!-- <div class="ml-10 bg-green-100 p-2 px-4 flex items-baseline gap-2">
-        <span class="font-extrabold text-lg text-green-600">
-            +{Number(value).toFixed(2)}€:
-        </span>
-        <span class="text-green-700 text-xs">{descrizione}</span>
-    </div> -->
+    {@render baseEuroSnippet(value, descrizione, "green", "+", ":", "ml-6", "", "")}
 {/snippet}
 
 {#snippet sottrai(value: number | string, descrizione: string)}
-    <div
-        class="ml-10 bg-red-100 p-2 px-4 flex flex-row-reverse items-baseline gap-2"
-    >
-        <span class="font-extrabold text-3xl text-red-600">
-            : -{Number(value).toFixed(2)}€
-        </span>
-        <span class="text-red-700 text-xl">{descrizione}</span>
-    </div>
+    {@render baseEuroSnippet(value, descrizione, "red", ": -", "", "ml-6 flex-row-reverse", "", "")}
 {/snippet}
 
 {#snippet uguale(value: number | string, descrizione: string)}
-    <div class="bg-blue-100 p-2 px-4 flex items-baseline gap-2 flex-1">
-        <span class="font-extrabold text-3xl text-blue-600">
-            = {Number(value).toFixed(2)}€:
-        </span>
-        <span class="text-blue-700 text-xl">{descrizione}</span>
-    </div>
+    {@render baseEuroSnippet(value, descrizione, "blue", "= ", ":", "", "", "")}
 {/snippet}
 
 <main class="p-4 gap-4 grid h-screen">
     <Card>
-        <span>mese stipendio: </span>
+        <span class="text-md">mese stipendio: </span>
         <input
             type="month"
             bind:value={stringaDataScelta}
