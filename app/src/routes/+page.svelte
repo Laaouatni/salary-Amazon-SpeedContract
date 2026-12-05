@@ -37,7 +37,7 @@
     const thisMonthDateString = () => {
         const meseScelto = thisDate.getMonth() + 1;
         const annoScelto = thisDate.getFullYear();
-        return annoScelto + "-" + meseScelto;
+        return annoScelto + "-" + (meseScelto<=9 ? "0": "") + meseScelto;
     };
 
     let stringaDataScelta = $state(thisMonthDateString());
@@ -62,7 +62,7 @@
             const selectedGiorno = new Date(
                 annoScelto,
                 meseScelto - 1,
-                thisGiorno,
+                thisGiorno+1,
             ).getDay();
 
             const VENERDI = 5;
@@ -360,6 +360,16 @@
             },
         ];
     });
+
+    const colori = {
+        green: {
+            bg: "bg-green-100",
+            num: "text-green-600",
+            txt: "text-green-700",
+        },
+        red: { bg: "bg-red-100", num: "text-red-600", txt: "text-red-700" },
+        blue: { bg: "bg-blue-100", num: "text-blue-600", txt: "text-blue-700" },
+    };
 </script>
 
 {#snippet viewGiorniNumber(key: string, value: number)}
@@ -380,22 +390,44 @@
     suffixEuro: string,
     twParent: string,
     twEuro: string,
-    twDescription: string
+    twDescription: string,
 )}
-    <div class="bg-{thisColor}-100 p-2 px-4 flex items-baseline gap-2 flex-1 {twParent}">
-        <span class="font-extrabold text-lg text-{thisColor}-600 {twEuro}">
+    <div
+        class="{colori[thisColor].bg} p-2 px-4 flex items-baseline gap-2 flex-1 {twParent}"
+    >
+        <span class="font-extrabold text-lg {colori[thisColor].num} {twEuro}">
             {prefixEuro}{Number(value).toFixed(2)}€{suffixEuro}
         </span>
-        <span class="text-{thisColor}-700 text-xs {twDescription}">{descrizione}</span>
+        <span class="{colori[thisColor].txt} text-xs {twDescription}">
+            {descrizione}
+        </span>
     </div>
 {/snippet}
 
 {#snippet aggiungi(value: number | string, descrizione: string)}
-    {@render baseEuroSnippet(value, descrizione, "green", "+", ":", "ml-6", "", "")}
+    {@render baseEuroSnippet(
+        value,
+        descrizione,
+        "green",
+        "+",
+        ":",
+        "ml-6",
+        "",
+        "",
+    )}
 {/snippet}
 
 {#snippet sottrai(value: number | string, descrizione: string)}
-    {@render baseEuroSnippet(value, descrizione, "red", ": -", "", "ml-6 flex-row-reverse", "", "")}
+    {@render baseEuroSnippet(
+        value,
+        descrizione,
+        "red",
+        ": -",
+        "",
+        "ml-6 flex-row-reverse",
+        "",
+        "",
+    )}
 {/snippet}
 
 {#snippet uguale(value: number | string, descrizione: string)}
