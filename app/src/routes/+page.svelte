@@ -183,45 +183,56 @@
         );
     });
 
-    let percentualeTassaIRPEF = 23 / 100; // euroTassaLorda lo ovveride
+    // let percentualeTassaIRPEF = 23 / 100; // euroTassaLorda lo ovveride
 
-    const primoScaglioneEuro = 28000;
-    const secondoScaglioneEuro = 50000;
+    const firstScaglione = 15000;
+    const secondScaglione = 28000;
+    const thirdScaglione = 50000;
+
+    function convertEuroAnnoInMensile(euroAnnui: number) {
+        return (euroAnnui / (GIORNI_ALL_ANNO + 1)) * lunghezzaMaxThisMese;
+    }
 
     let euroTassaIRPEFLorda = $derived.by(() => {
-        if (previsioneRALannua <= primoScaglioneEuro) {
-            percentualeTassaIRPEF = 23 / 100;
-
-            return (
-                imponibileFiscaleEuroLordiAfterInpsCassaIntegrTax *
-                percentualeTassaIRPEF
-            );
+        if (previsioneRALannua <= secondScaglione) {
+            const percentualeTassaIRPEF = 23 / 100;
+            const IRPEFannua = previsioneRALannua * percentualeTassaIRPEF;
+            return convertEuroAnnoInMensile(IRPEFannua);
         }
-        if (previsioneRALannua <= secondoScaglioneEuro) {
-            percentualeTassaIRPEF = 35 / 100;
 
-            return (
+        if (previsioneRALannua <= thirdScaglione) {
+            const percentualeTassaIRPEF = 35 / 100;
+            const IRPEFannua =
                 6440 +
-                (previsioneRALannua - primoScaglioneEuro) *
-                    percentualeTassaIRPEF
-            );
+                (previsioneRALannua - secondScaglione) *
+                    percentualeTassaIRPEF;
+            return convertEuroAnnoInMensile(IRPEFannua);
         }
 
-        percentualeTassaIRPEF = 43 / 100;
-
-        return (
+        const percentualeTassaIRPEF = 43 / 100;
+        const IRPEFannua =
             14140 +
-            (previsioneRALannua - secondoScaglioneEuro) * percentualeTassaIRPEF
-        );
+            (previsioneRALannua - thirdScaglione) * percentualeTassaIRPEF;
+        return convertEuroAnnoInMensile(IRPEFannua);
     });
 
-    let detrazioneMese15K = $derived.by(() => {/* 
-        if (previsioneRALannua <= primoScaglioneEuro) {}
- */
-        const scontoTeorico =
-            (1955 * lunghezzaMaxThisMese) / (GIORNI_ALL_ANNO + 1);
-        if (scontoTeorico > euroTassaIRPEFLorda) return euroTassaIRPEFLorda;
-        return scontoTeorico;
+    let detrazioneMese15K = $derived.by(() => {
+        if (previsioneRALannua <= firstScaglione) {
+            const detrazioneAnnua = 1955;
+            return convertEuroAnnoInMensile(detrazioneAnnua);
+        }
+
+        if(previsioneRALannua<=secondScaglione) {
+            const detrazioneAnnua = 1910+(1190*((secondScaglione-previsioneRALannua)/13000));
+            return convertEuroAnnoInMensile(detrazioneAnnua);
+        }
+
+        if(previsioneRALannua<=thirdScaglione) {
+            const detrazioneAnnua = 1910*((thirdScaglione-previsioneRALannua)/22000);
+            return convertEuroAnnoInMensile(detrazioneAnnua);
+        }
+
+        return 0;
     });
 
     let euroTassaIRPEFNetta = $derived.by(() => {
