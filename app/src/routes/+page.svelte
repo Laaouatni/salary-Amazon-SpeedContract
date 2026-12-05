@@ -491,7 +491,6 @@
         />
     </Card>
 
-    
     <Card class="grid gap-1! overflow-y-scroll">
         {#each listaCalcoli as thisObj, i}
             <div
@@ -508,12 +507,7 @@
         {/each}
     </Card>
 
-    <div class="zoom-150">
-        {@render uguale(euroNettiFinale, "euro Netti in busta paga")}
-    </div>
-
-    
-    
+    {@render uguale(euroNettiFinale, "euro Netti in busta paga")}
 </main>
 
 <style>
