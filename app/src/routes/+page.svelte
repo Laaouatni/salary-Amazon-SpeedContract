@@ -37,7 +37,7 @@
     const thisMonthDateString = () => {
         const meseScelto = thisDate.getMonth() + 1;
         const annoScelto = thisDate.getFullYear();
-        return annoScelto + "-" + (meseScelto<=9 ? "0": "") + meseScelto;
+        return annoScelto + "-" + (meseScelto <= 9 ? "0" : "") + meseScelto;
     };
 
     let stringaDataScelta = $state(thisMonthDateString());
@@ -62,7 +62,7 @@
             const selectedGiorno = new Date(
                 annoScelto,
                 meseScelto - 1,
-                thisGiorno+1,
+                thisGiorno + 1,
             ).getDay();
 
             const VENERDI = 5;
@@ -360,17 +360,21 @@
             },
         ];
     });
-
-    const colori = {
-        green: {
-            bg: "bg-green-100",
-            num: "text-green-600",
-            txt: "text-green-700",
-        },
-        red: { bg: "bg-red-100", num: "text-red-600", txt: "text-red-700" },
-        blue: { bg: "bg-blue-100", num: "text-blue-600", txt: "text-blue-700" },
-    };
 </script>
+
+{#snippet dontUseIsNeededForTailwind()}
+    <span class="bg-green-100"></span>
+    <span class="bg-red-100"></span>
+    <span class="bg-blue-100"></span>
+
+    <span class="text-green-600"></span>
+    <span class="text-red-600"></span>
+    <span class="text-blue-600"></span>
+
+    <span class="text-green-700"></span>
+    <span class="text-red-700"></span>
+    <span class="text-blue-700"></span>
+{/snippet}
 
 {#snippet viewGiorniNumber(key: string, value: number)}
     <div class="flex gap-2">
@@ -393,12 +397,12 @@
     twDescription: string,
 )}
     <div
-        class="{colori[thisColor].bg} p-2 px-4 flex items-baseline gap-2 flex-1 {twParent}"
+        class="bg-{thisColor}-100 p-2 px-4 flex items-baseline gap-2 flex-1 {twParent}"
     >
-        <span class="font-extrabold text-lg {colori[thisColor].num} {twEuro}">
+        <span class="font-extrabold text-lg text-{thisColor}-600 {twEuro}">
             {prefixEuro}{Number(value).toFixed(2)}€{suffixEuro}
         </span>
-        <span class="{colori[thisColor].txt} text-xs {twDescription}">
+        <span class="text-{thisColor}-700 text-xs {twDescription}">
             {descrizione}
         </span>
     </div>
