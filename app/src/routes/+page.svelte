@@ -177,13 +177,17 @@
     });
 
     let detrazioneMese15K = $derived.by(() => {
-        return (1955 * lunghezzaMaxThisMese) / (GIORNI_ALL_ANNO + 1);
+        const scontoTeorico = (1955 * lunghezzaMaxThisMese) / (GIORNI_ALL_ANNO + 1);
+        if(scontoTeorico>euroTassaIRPEFLorda) return euroTassaIRPEFLorda;
+        return scontoTeorico;
     });
 
     let euroTassaIRPEFNetta = $derived.by(() => {
-        const result = euroTassaIRPEFLorda - detrazioneMese15K;
-        if (result <= 0) return 0;
-        return result;
+        return euroTassaIRPEFLorda - detrazioneMese15K;
+    });
+
+    let euroLordiAfterPayingIRPEF = $derived.by(() => {
+        return imponibileFiscaleEuroLordiAfterInpsCassaIntegrTax-euroTassaIRPEFNetta;
     });
 
     let exBonusRenziTrattamentoIntegrativo = $derived.by(() => {
@@ -200,7 +204,10 @@
             imponibileFiscaleEuroLordiAfterInpsCassaIntegrTax
         );
     });
-    // todo
+    
+    let euroNettiFinale = $derived.by(() => {
+        return euroLordiAfterPayingIRPEF + exBonusRenziTrattamentoIntegrativo + indennitaTaglioCuneoFiscale;
+    })
 
     type typeObjectCalcolo = {
         value: number;
@@ -270,6 +277,36 @@
                 value: imponibileFiscaleEuroLordiAfterInpsCassaIntegrTax,
                 sign: "=",
                 info: "euro lordi rimasti dopo aver pagato INPS e FSBS (circa -" + ((percentualeTassaPensioneInps+percentualeTassaPossibileFuturaCassaIntegrazione)*100)+ "%)"
+            }, 
+            {
+                value: euroTassaIRPEFLorda,
+                sign: "-",
+                info: "IRPEF lorda da pagare (-" + (percentualeTassaIRPEF*100)+ "%)"
+            },
+            {
+                value: detrazioneMese15K,
+                sign: "+",
+                info: "sconto IRPEF (detrazione per contratti minori di 15K€)"
+            },
+            {
+                value: euroLordiAfterPayingIRPEF,
+                sign: "=",
+                info: "euro lordi dopo aver pagato IRPEF (-" + (euroTassaIRPEFNetta.toFixed(2)) + "€)",
+            },
+            {
+                value: exBonusRenziTrattamentoIntegrativo,
+                sign: "+",
+                info: "trattamento integrativo ovvero ex Bonus Renzi"
+            },
+            {
+                value: indennitaTaglioCuneoFiscale,
+                sign: "+",
+                info: "indennità taglio cuneo fiscale (+" + (percentualeCuneo15Kfino20K*100) + "% per 15K fino 20K ipotetici in un anno)"
+            },
+            {
+                value: euroNettiFinale,
+                sign:"=",
+                info: "euro netti in busta paga"
             }
 
         ];
