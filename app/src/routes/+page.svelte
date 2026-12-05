@@ -177,16 +177,47 @@
         );
     });
 
-    const percentualeTassaIRPEF = 23 / 100;
-
-    let euroTassaIRPEFLorda = $derived.by(() => {
+    let previsioneRALannua = $derived.by(() => {
         return (
-            imponibileFiscaleEuroLordiAfterInpsCassaIntegrTax *
-            percentualeTassaIRPEF
+            imponibileFiscaleEuroLordiAfterInpsCassaIntegrTax * MESI_ALL_ANNO
         );
     });
 
-    let detrazioneMese15K = $derived.by(() => {
+    let percentualeTassaIRPEF = 23 / 100; // euroTassaLorda lo ovveride
+
+    const primoScaglioneEuro = 28000;
+    const secondoScaglioneEuro = 50000;
+
+    let euroTassaIRPEFLorda = $derived.by(() => {
+        if (previsioneRALannua <= primoScaglioneEuro) {
+            percentualeTassaIRPEF = 23 / 100;
+
+            return (
+                imponibileFiscaleEuroLordiAfterInpsCassaIntegrTax *
+                percentualeTassaIRPEF
+            );
+        }
+        if (previsioneRALannua <= secondoScaglioneEuro) {
+            percentualeTassaIRPEF = 35 / 100;
+
+            return (
+                6440 +
+                (previsioneRALannua - primoScaglioneEuro) *
+                    percentualeTassaIRPEF
+            );
+        }
+
+        percentualeTassaIRPEF = 43 / 100;
+
+        return (
+            14140 +
+            (previsioneRALannua - secondoScaglioneEuro) * percentualeTassaIRPEF
+        );
+    });
+
+    let detrazioneMese15K = $derived.by(() => {/* 
+        if (previsioneRALannua <= primoScaglioneEuro) {}
+ */
         const scontoTeorico =
             (1955 * lunghezzaMaxThisMese) / (GIORNI_ALL_ANNO + 1);
         if (scontoTeorico > euroTassaIRPEFLorda) return euroTassaIRPEFLorda;
@@ -507,7 +538,9 @@
         {/each}
     </Card>
 
-    <div class="border-2 border-blue-500 rounded-2xl overflow-hidden shadow-2xl shadow-blue-500">
+    <div
+        class="border-2 border-blue-500 rounded-2xl overflow-hidden shadow-2xl shadow-blue-500"
+    >
         {@render uguale(euroNettiFinale, "euro Netti in busta paga")}
     </div>
 </main>
