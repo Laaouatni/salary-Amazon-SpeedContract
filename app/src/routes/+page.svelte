@@ -205,7 +205,7 @@
     type typeObjectCalcolo = {
         value: number;
         info: string;
-        sign: "+" | "-";
+        sign: "+" | "-" | "=";
     };
 
     let listaCalcoli: typeObjectCalcolo[] = $derived.by(() => {
@@ -217,24 +217,29 @@
                     oreOrdinarieLavorate +
                     "ore ordinarie lavorate (" +
                     giorniWeekendNotteOrdinariLavorati +
-                    "giorni) a " +
+                    " giorni) a " +
                     euroLordiOraOrdinaria.toFixed(2) +
                     "€ ogni ora",
                 sign: "+",
+            },
+            {
+                value: euroMaggiorazioniOreOrdinarie,
+                sign: "+",
+                info: "maggiorazione turno notte ordinario (venerdi, sabato, domenica) al 50%"
+            },
+            {
+                value: euroLordiOreLavorateOrdinarieBeforeTax,
+                sign: "=",
+                info: "euro lordi ore ordinarie con maggiorazioni incluse"
             },
             {
                 value: pagaBaseOreSupplementari,
                 sign: "+",
                 info: "paga base per " + oreSupplementariLavorati + "ore supplementari (" + +
                     giorniTurniSupplementariLavorati +
-                    "giorni) a " +
+                    " giorni) a " +
                     euroLordiOraStraordinaria.toFixed(2) +
                     "€ ogni ora"
-            },
-            {
-                value: euroMaggiorazioniOreOrdinarie,
-                sign: "+",
-                info: "maggiorazione turno notte ordinario (venerdi, sabato, domenica) al 50%"
             },
             {
                 value: euroMaggiorazioniOreSupplementari,
@@ -249,7 +254,22 @@
             {
                 value: euroLordiOreLavorateTotaliBeforeTax,
                 sign: "=",
-                info: "euro lordi ore lavorate"
+                info: "euro lordi totali ore lavorate (" + (pagaBaseOreSupplementari+euroMaggiorazioniOreSupplementari+euroMaggiorazioniOreNotteSupplementari).toFixed(2) + "€ in più a causa delle " + oreSupplementariLavorati + " ore supplementari)",
+            }, 
+            {
+                value: euroTassaPensioneInps,
+                sign: "-",
+                info: "INPS tassa pensione (-" + (percentualeTassaPensioneInps*100) + "% sull'imponibile ovvero euro lordi totale ore lavorate)",
+            },
+            {
+                value: euroTassaPossibileFuturaCassaIntegrazione,
+                sign: "-",
+                info: "FSBS ovvero tassa su una possibile 'Cassa Integrazione' in futuro (-" + (percentualeTassaPossibileFuturaCassaIntegrazione*100)+ "%)",
+            },
+            {
+                value: imponibileFiscaleEuroLordiAfterInpsCassaIntegrTax,
+                sign: "=",
+                info: "euro lordi rimasti dopo aver pagato INPS e FSBS (circa -" + ((percentualeTassaPensioneInps+percentualeTassaPossibileFuturaCassaIntegrazione)*100)+ "%)"
             }
 
         ];
