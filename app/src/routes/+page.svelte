@@ -397,9 +397,9 @@
     twDescription: string,
 )}
     <div
-        class="bg-{thisColor}-100 p-2 px-4 flex items-baseline gap-2 flex-1 {twParent}"
+        class="bg-{thisColor}-100 p-1 px-4 flex items-baseline gap-2 flex-1 {twParent}"
     >
-        <span class="font-extrabold text-lg text-{thisColor}-600 {twEuro}">
+        <span class="font-extrabold text-md text-{thisColor}-600 {twEuro}">
             {prefixEuro}{Number(value).toFixed(2)}€{suffixEuro}
         </span>
         <span class="text-{thisColor}-700 text-xs {twDescription}">
@@ -438,7 +438,7 @@
     {@render baseEuroSnippet(value, descrizione, "blue", "= ", ":", "", "", "")}
 {/snippet}
 
-<main class="p-4 gap-4 grid h-[100%]">
+<main class="p-4 gap-4 grid">
     <Card>
         <span class="text-md">mese stipendio: </span>
         <input
