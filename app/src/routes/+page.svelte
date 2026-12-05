@@ -438,7 +438,7 @@
     {@render baseEuroSnippet(value, descrizione, "blue", "=", ":", "", "", "")}
 {/snippet}
 
-<main class="p-4 gap-4 grid">
+<main class="p-2 gap-3 grid">
     <Card>
         <span class="text-md">mese stipendio: </span>
         <input
@@ -491,6 +491,7 @@
         />
     </Card>
 
+    
     <Card class="grid gap-1! overflow-y-scroll">
         {#each listaCalcoli as thisObj, i}
             <div
@@ -507,9 +508,12 @@
         {/each}
     </Card>
 
-    <Card class="zoom-150">
-        {@render uguale(euroNettiFinale, "euro Netti")}
-    </Card>
+    <div class="zoom-150">
+        {@render uguale(euroNettiFinale, "euro Netti in busta paga")}
+    </div>
+
+    
+    
 </main>
 
 <style>
