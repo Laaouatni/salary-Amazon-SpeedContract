@@ -364,21 +364,39 @@
 
 {#snippet viewGiorniNumber(key: string, value: number)}
     <div class="flex gap-2">
-        <div>
+        <div class="text-xs">
             <div>Gg. lavoro</div>
             <div>{key.toUpperCase()}</div>
         </div>
-        <b class="text-5xl">{value}</b>
+        <b class="text-3xl">{value}</b>
+    </div>
+{/snippet}
+
+{#snippet baseEuroSnippet(
+    value: number | string,
+    descrizione: string,
+    thisColor: "green" | "red" | "blue",
+    prefixEuro: string,
+    twParent: string,
+    twEuro: string,
+    twDescription: string
+)}
+    <div class="bg-{thisColor}-100 p-2 px-4 flex items-baseline gap-2 {twParent}">
+        <span class="font-extrabold text-lg text-{thisColor}-600 {twEuro}">
+            {prefixEuro}{Number(value).toFixed(2)}€:
+        </span>
+        <span class="text-{thisColor}-700 text-xs {twDescription}">{descrizione}</span>
     </div>
 {/snippet}
 
 {#snippet aggiungi(value: number | string, descrizione: string)}
-    <div class="ml-10 bg-green-100 p-2 px-4 flex items-baseline gap-2">
-        <span class="font-extrabold text-3xl text-green-600">
+    {@render baseEuroSnippet(value, descrizione, "green", "+", "ml-10", "", "")}
+    <!-- <div class="ml-10 bg-green-100 p-2 px-4 flex items-baseline gap-2">
+        <span class="font-extrabold text-lg text-green-600">
             +{Number(value).toFixed(2)}€:
         </span>
-        <span class="text-green-700 text-xl">{descrizione}</span>
-    </div>
+        <span class="text-green-700 text-xs">{descrizione}</span>
+    </div> -->
 {/snippet}
 
 {#snippet sottrai(value: number | string, descrizione: string)}
@@ -456,7 +474,9 @@
 
     <Card class="grid gap-1! overflow-y-scroll">
         {#each listaCalcoli as thisObj, i}
-            <div class="hover:scale-x-[1.01] hover:brightness-95 transition duration-200">
+            <div
+                class="hover:scale-x-[1.01] hover:brightness-95 transition duration-200"
+            >
                 {#if thisObj.sign == "+"}
                     {@render aggiungi(thisObj.value, thisObj.info)}
                 {:else if thisObj.sign == "-"}
