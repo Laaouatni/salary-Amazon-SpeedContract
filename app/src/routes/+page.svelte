@@ -426,7 +426,7 @@
         value,
         descrizione,
         "red",
-        ": -",
+        ":-",
         "",
         "ml-6 flex-row-reverse",
         "",
