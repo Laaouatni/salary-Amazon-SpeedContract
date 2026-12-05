@@ -263,8 +263,15 @@
             return (percentualeCuneo * imponibileFiscaleEuroLordiAfterInpsCassaIntegrTax);
         }
         
-        // todo
+        if(previsioneRALannua<=scaglioniCuneo[3]) {
+          return convertEuroAnnoInMensile(1000);
+        }
            
+ if(previsioneRALannua<=scaglioniCuneo[4]) {
+              return ((1000)+())
+ }
+           // todo
+        return 0;
     });
 
     let euroNettiFinale = $derived.by(() => {
