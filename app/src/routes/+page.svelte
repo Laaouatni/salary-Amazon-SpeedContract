@@ -507,7 +507,9 @@
         {/each}
     </Card>
 
-    {@render uguale(euroNettiFinale, "euro Netti in busta paga")}
+    <div class="border-2 border-blue-500 rounded-2xl overflow-hidden shadow-2xl shadow-blue-500">
+        {@render uguale(euroNettiFinale, "euro Netti in busta paga")}
+    </div>
 </main>
 
 <style>
