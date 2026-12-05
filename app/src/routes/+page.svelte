@@ -247,6 +247,8 @@
     });
 
     let exBonusRenziTrattamentoIntegrativo = $derived.by(() => {
+        if(!(previsioneRALannua<=firstScaglione)) return 0;
+        
         const hasDiritto = euroTassaIRPEFLorda > detrazioneMese15K - 75;
         if (!hasDiritto) return 0;
         return (1200 * lunghezzaMaxThisMese) / (GIORNI_ALL_ANNO + 1);
@@ -255,6 +257,9 @@
     const percentualeCuneo15Kfino20K = 4.8 / 100;
 
     let indennitaTaglioCuneoFiscale = $derived.by(() => {
+        const scaglioniCuneo = [8500, 15000, 20000, 32000, 40000];
+
+        if(previsioneRALannua <= 8500) {}
         return (
             percentualeCuneo15Kfino20K *
             imponibileFiscaleEuroLordiAfterInpsCassaIntegrTax
