@@ -435,7 +435,7 @@
 {/snippet}
 
 {#snippet uguale(value: number | string, descrizione: string)}
-    {@render baseEuroSnippet(value, descrizione, "blue", "= ", ":", "", "", "")}
+    {@render baseEuroSnippet(value, descrizione, "blue", "=", ":", "", "", "")}
 {/snippet}
 
 <main class="p-4 gap-4 grid">
