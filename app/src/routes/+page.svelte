@@ -308,7 +308,6 @@
                 sign:"=",
                 info: "euro netti in busta paga"
             }
-
         ];
     });
 </script>
@@ -324,7 +323,7 @@
 {/snippet}
 
 {#snippet aggiungi(value: number | string, descrizione: string)}
-    <div class=" bg-green-100 p-2 px-4 flex items-baseline gap-2">
+    <div class="ml-10 bg-green-100 p-2 px-4 flex items-baseline gap-2">
         <span class="font-extrabold text-3xl text-green-600">
             +{Number(value).toFixed(2)}€:
         </span>
@@ -333,7 +332,7 @@
 {/snippet}
 
 {#snippet sottrai(value: number | string, descrizione: string)}
-    <div class="bg-red-100 p-2 px-4 flex flex-row-reverse items-baseline gap-2">
+    <div class="ml-10 bg-red-100 p-2 px-4 flex flex-row-reverse items-baseline gap-2">
         <span class="font-extrabold text-3xl text-red-600">
             : -{Number(value).toFixed(2)}€
         </span>
@@ -342,7 +341,7 @@
 {/snippet}
 
 {#snippet uguale(value: number | string, descrizione: string)}
-    <div class="bg-blue-100 p-2 px-4 flex items-baseline gap-2">
+    <div class="bg-blue-100 p-2 px-4 flex items-baseline gap-2 flex-1">
         <span class="font-extrabold text-3xl text-blue-600">
             = {Number(value).toFixed(2)}€: 
         </span>
@@ -351,7 +350,7 @@
 {/snippet}
 
 
-<main class="p-4 gap-4 grid">
+<main class="p-4 gap-4 grid h-screen">
     <Card>
         <span>mese <br /> stipendio</span>
         <input
@@ -404,8 +403,8 @@
         />
     </Card>
 
-    <Card class="grid gap-1!">
-        {#each listaCalcoli as thisObj}
+    <Card class="grid gap-1! overflow-y-scroll">
+        {#each listaCalcoli as thisObj, i}
             {#if thisObj.sign == "+"}
                 {@render aggiungi(thisObj.value, thisObj.info)}
             {:else if thisObj.sign == "-"}
@@ -414,5 +413,9 @@
                 {@render uguale(thisObj.value, thisObj.info)}
             {/if}
         {/each}
+    </Card>
+
+    <Card>
+        {@render uguale(euroNettiFinale, "euro Netti")}
     </Card>
 </main>
