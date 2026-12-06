@@ -241,18 +241,6 @@
             }
         }
 
-        arrayPercentualiCuneoPrimiScaglioni.forEach((thisPercentualeCuneo, thisScaglioneIndex) => {
-            const thisScaglione = scaglioniCuneo[thisScaglioneIndex];
-
-            if (previsioneRALannua <= thisScaglione) {
-                thisChoosedScaglioneCuneo = [
-                    thisScaglioneIndex == 0 ? 0 : scaglioniCuneo[thisScaglioneIndex - 1],
-                    thisScaglioneIndex == scaglioniCuneo.length - 1 ? Infinity : thisScaglione,
-                ];
-                return thisPercentualeCuneo * imponibileFiscaleEuroLordiAfterInpsCassaIntegrTax;
-            }
-        });
-
         if (previsioneRALannua <= scaglioniCuneo[3]) {
             thisChoosedScaglioneCuneo = [scaglioniCuneo[2], scaglioniCuneo[3]];
             return convertEuroAnnoInMensile(1000);
