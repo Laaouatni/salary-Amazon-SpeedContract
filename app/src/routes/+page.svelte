@@ -145,7 +145,6 @@
         return euroLordiOreLavorateTotaliBeforeTax - euroTasseTotaliSulLordoDaPagare;
     });
 
-
     let previsioneRALannua = $derived.by(() => {
         const mesiConTredicesima = MESI_ALL_ANNO + 1;
         return imponibileFiscaleEuroLordiAfterInpsCassaIntegrTax * mesiConTredicesima;
@@ -155,22 +154,26 @@
         return (euroAnnui / (GIORNI_ALL_ANNO + 1)) * lunghezzaMaxThisMese;
     }
 
-    let euroTassaIRPEFLorda = $derived.by(() => {
-        const scaglioniIRPEF = [28000, 50000];
+    let thisChoosedScaglioneIRPEF = [0, Infinity];
+    const scaglioniIRPEF = [28000, 50000];
 
+    let euroTassaIRPEFLorda = $derived.by(() => {
         if (previsioneRALannua <= scaglioniIRPEF[0]) {
+            thisChoosedScaglioneIRPEF = [0,scaglioniIRPEF[0]];
             const percentualeTassaIRPEF = 23 / 100;
             const IRPEFannua = previsioneRALannua * percentualeTassaIRPEF;
             return convertEuroAnnoInMensile(IRPEFannua);
         }
 
         if (previsioneRALannua <= scaglioniIRPEF[1]) {
+            thisChoosedScaglioneIRPEF = [scaglioniIRPEF[0], scaglioniIRPEF[1]];
             const percentualeTassaIRPEF = 33 / 100;
             const IRPEFannua =
                 6440 + (previsioneRALannua - scaglioniIRPEF[0]) * percentualeTassaIRPEF;
             return convertEuroAnnoInMensile(IRPEFannua);
         }
 
+        thisChoosedScaglioneIRPEF = [scaglioniIRPEF[1], Infinity];
         const percentualeTassaIRPEF = 43 / 100;
         const IRPEFannua = 13700 + (previsioneRALannua - scaglioniIRPEF[1]) * percentualeTassaIRPEF;
         return convertEuroAnnoInMensile(IRPEFannua);
@@ -210,7 +213,7 @@
         const scaglioniCuneo = [8500, 15000, 20000, 32000, 40000];
 
         const arrayPercentualiCuneoPrimiScaglioni = [7.1, 5.3, 4.8].map((thisNumber) => {
-            return thisNumber/100;
+            return thisNumber / 100;
         });
 
         arrayPercentualiCuneoPrimiScaglioni.forEach((thisPercentualeCuneo, thisScaglioneIndex) => {
@@ -344,12 +347,21 @@
                         100 +
                     "% ovvero -" +
                     euroTasseTotaliSulLordoDaPagare.toFixed(2) +
-                    "€)",
+                    "€) quindi RAL stimata a " +
+                    (previsioneRALannua / 1000).toFixed(0) +
+                    "K euro",
             },
             {
                 value: euroTassaIRPEFLorda,
                 sign: "-",
-                info: "IRPEF lorda da pagare",
+                info:
+                    "IRPEF lorda: scaglione RAL scelto è da [" +
+                    (thisChoosedScaglioneIRPEF[0] / 1000).toFixed(0) +
+                    "K€ a " +
+                    (thisChoosedScaglioneIRPEF[1] / 1000).toFixed(0) +
+                    "K€] ...invece, lo scaglione migliore è [da 0K€ a " +
+                    (scaglioniIRPEF[0] / 1000).toFixed(0) +
+                    "K]",
             },
             {
                 value: detrazioneMese,
