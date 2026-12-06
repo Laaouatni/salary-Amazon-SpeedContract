@@ -178,24 +178,30 @@
     const secondScaglione = 28000;
     const thirdScaglione = 50000;
 
+    let scaglioneIRPEFattuale = firstScaglione;
+
     function convertEuroAnnoInMensile(euroAnnui: number) {
         return (euroAnnui / (GIORNI_ALL_ANNO + 1)) * lunghezzaMaxThisMese;
     }
 
     let euroTassaIRPEFLorda = $derived.by(() => {
         if (previsioneRALannua <= secondScaglione) {
+            scaglioneIRPEFattuale = secondScaglione;
             const percentualeTassaIRPEF = 23 / 100;
             const IRPEFannua = previsioneRALannua * percentualeTassaIRPEF;
             return convertEuroAnnoInMensile(IRPEFannua);
         }
 
         if (previsioneRALannua <= thirdScaglione) {
+            scaglioneIRPEFattuale = thirdScaglione;
             const percentualeTassaIRPEF = 35 / 100;
             const IRPEFannua =
                 6440 +
                 (previsioneRALannua - secondScaglione) * percentualeTassaIRPEF;
             return convertEuroAnnoInMensile(IRPEFannua);
         }
+
+        scaglioneIRPEFattuale = Infinity;
 
         const percentualeTassaIRPEF = 43 / 100;
         const IRPEFannua =
@@ -365,7 +371,7 @@
                     (percentualeTassaPensioneInps +
                         percentualeTassaPossibileFuturaCassaIntegrazione) *
                         100 +
-                    "%)",
+                    "% ovvero -" + euroTasseTotaliSulLordoDaPagare.toFixed(2) + "€)",
             },
             {
                 value: euroTassaIRPEFLorda,
@@ -470,9 +476,9 @@
         value,
         descrizione,
         "red",
-        ":-",
-        "",
-        "ml-6 flex-row-reverse",
+        "-",
+        ":",
+        "ml-6",
         "",
         "",
     )}
