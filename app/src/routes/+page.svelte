@@ -168,12 +168,11 @@
     });
 
     let previsioneRALannua = $derived.by(() => {
+        const mesiConTredicesima = MESI_ALL_ANNO+1;
         return (
-            imponibileFiscaleEuroLordiAfterInpsCassaIntegrTax * MESI_ALL_ANNO
+            imponibileFiscaleEuroLordiAfterInpsCassaIntegrTax * (mesiConTredicesima)
         );
     });
-
-    // let percentualeTassaIRPEF = 23 / 100; // euroTassaLorda lo ovveride
 
     const firstScaglione = 15000;
     const secondScaglione = 28000;
@@ -248,18 +247,13 @@
     let indennitaTaglioCuneoFiscale = $derived.by(() => {
         const scaglioniCuneo = [8500, 15000, 20000, 32000, 40000];
 
-        if (previsioneRALannua <= scaglioniCuneo[0]) {
-            const percentualeCuneo = 7.1 / 100;
-            return (percentualeCuneo * imponibileFiscaleEuroLordiAfterInpsCassaIntegrTax);
-        }
-        if (previsioneRALannua <= scaglioniCuneo[1]) {
-            const percentualeCuneo= 5.3 / 100;
-            return (percentualeCuneo * imponibileFiscaleEuroLordiAfterInpsCassaIntegrTax);
-        }
-        if(previsioneRALannua<= scaglioniCuneo[2]) {
-            const percentualeCuneo= 4.8 / 100;
-            return (percentualeCuneo * imponibileFiscaleEuroLordiAfterInpsCassaIntegrTax);
-        }
+        [7.1, 5.3, 4.8].forEach((thisPercentualeCuneo, thisScaglioneIndex)=> {
+            const thisScaglione = scaglioniCuneo[thisScaglioneIndex];
+
+            if(previsioneRALannua <= thisScaglione) {
+                return (thisPercentualeCuneo * imponibileFiscaleEuroLordiAfterInpsCassaIntegrTax);
+            }
+        })
         
         if(previsioneRALannua<=scaglioniCuneo[3]) {
           return convertEuroAnnoInMensile(1000);
@@ -377,9 +371,7 @@
                 value: euroTassaIRPEFLorda,
                 sign: "-",
                 info:
-                    "IRPEF lorda da pagare (-" +
-                    percentualeTassaIRPEF * 100 +
-                    "%)",
+                    "IRPEF lorda da pagare",
             },
             {
                 value: detrazioneMese15K,
@@ -403,9 +395,7 @@
                 value: indennitaTaglioCuneoFiscale,
                 sign: "+",
                 info:
-                    "indennità taglio cuneo fiscale (+" +
-                    percentualeCuneo15Kfino20K * 100 +
-                    "% per 15K fino 20K ipotetici in un anno)",
+                    "indennità taglio cuneo fiscale",
             },
             {
                 value: euroNettiFinale,
@@ -492,7 +482,7 @@
     {@render baseEuroSnippet(value, descrizione, "blue", "=", ":", "", "", "")}
 {/snippet}
 
-<main class="p-2 gap-3 grid">
+<main class="p-2 gap-3 flex flex-col">
     <Card>
         <span class="text-md">mese stipendio: </span>
         <input
@@ -545,10 +535,10 @@
         />
     </Card>
 
-    <Card class="grid gap-1! overflow-y-scroll">
+    <Card class="flex flex-col overflow-y-scroll flex-1 gap-1!">
         {#each listaCalcoli as thisObj, i}
             <div
-                class="hover:scale-x-[1.01] hover:brightness-95 transition duration-200"
+                class="w-full hover:scale-x-[1.01] hover:brightness-95 transition duration-200"
             >
                 {#if thisObj.sign == "+"}
                     {@render aggiungi(thisObj.value, thisObj.info)}
