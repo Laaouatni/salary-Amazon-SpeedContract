@@ -276,6 +276,25 @@
         );
     });
 
+    let euroTasseTotaleNettePagate = $derived.by(()=>{
+            return (
+                euroLordiOreLavorateTotaliBeforeTax-euroNettiFinale
+            )
+    });
+
+    let percentualeEuroRimastiNettiDalLordo = $derived.by(()=>{
+        return (
+            (euroNettiFinale/euroLordiOreLavorateTotaliBeforeTax)*100
+        )
+    })
+
+    let euroOraNetteFinali = $derived.by(()=>{
+        const oreTot = oreOrdinarieLavorate + oreSupplementariLavorati;
+        return (
+            euroNettiFinale/oreTot
+        );
+    })
+
     type typeObjectCalcolo = {
         value: number;
         info: string;
@@ -422,7 +441,7 @@
             {
                 value: euroNettiFinale,
                 sign: "=",
-                info: "euro netti in busta paga",
+                info: "euro netti in busta paga (paghi " + euroTasseTotaleNettePagate + "€ di tasse ovvero ti rimane il " + percentualeEuroRimastiNettiDalLordo + "% del tuo stipendio lordo quindi sei pagato " + euroOraNetteFinali + "€/ora)" ,
             },
         ];
     });
@@ -548,7 +567,8 @@
     </Card>
 
     <div class="border-2 border-blue-500 rounded-2xl overflow-hidden shadow-2xl shadow-blue-500">
-        {@render uguale(euroNettiFinale, "euro Netti in busta paga")}
+        )}
+        {@render uguale(euroNettiFinale, euro netti in busta paga (paghi " + euroTasseTotaleNettePagate + "€ di tasse ovvero ti rimane il " + percentualeEuroRimastiNettiDalLordo + "% del tuo stipendio lordo quindi sei pagato " + euroOraNetteFinali + "€/ora)")}
     </div>
 </main>
 
