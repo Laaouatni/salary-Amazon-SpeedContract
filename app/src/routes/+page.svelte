@@ -267,10 +267,11 @@
           return convertEuroAnnoInMensile(1000);
         }
            
- if(previsioneRALannua<=scaglioniCuneo[4]) {
-              return ((1000)+())
- }
-           // todo
+        if(previsioneRALannua<=scaglioniCuneo[4]) {
+              const cuneoAnnuo = ((1000)*((40000-previsioneRALannua)/8000));
+              return convertEuroAnnoInMensile(cuneoAnnuo);
+        };
+    
         return 0;
     });
 
