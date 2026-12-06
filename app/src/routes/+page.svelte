@@ -567,7 +567,6 @@
     </Card>
 
     <div class="border-2 border-blue-500 rounded-2xl overflow-hidden shadow-2xl shadow-blue-500">
-        )}
         {@render uguale(euroNettiFinale, euro netti in busta paga (paghi " + euroTasseTotaleNettePagate + "€ di tasse ovvero ti rimane il " + percentualeEuroRimastiNettiDalLordo + "% del tuo stipendio lordo quindi sei pagato " + euroOraNetteFinali + "€/ora)")}
     </div>
 </main>
