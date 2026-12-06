@@ -71,6 +71,15 @@
         };
     });
 
+    $effect(() => {
+        if (giorniTurniSupplementariLavorati > conteggioTipoGiorni.maxFeriali) {
+            giorniTurniSupplementariLavorati = conteggioTipoGiorni.maxFeriali;
+        }
+        if (giorniWeekendNotteOrdinariLavorati > conteggioTipoGiorni.maxWeekend) {
+            giorniWeekendNotteOrdinariLavorati = conteggioTipoGiorni.maxWeekend;
+        }
+    });
+
     const orePerTurnoNotte = 7.5;
 
     let oreOrdinarieLavorate = $derived.by(() => {
@@ -513,12 +522,6 @@ return "euro netti in busta paga (paghi " + euroTasseTotaleNettePagate.toFixed(2
         <input
             type="month"
             bind:value={stringaDataScelta}
-            oninput={() => {
-                const isWrongValue =
-                    giorniTurniSupplementariLavorati > conteggioTipoGiorni.maxFeriali;
-                if (!isWrongValue) return;
-                giorniTurniSupplementariLavorati = conteggioTipoGiorni.maxFeriali;
-            }}
         />
         <span>di {lunghezzaMaxThisMese} giorni</span>
     </Card>
