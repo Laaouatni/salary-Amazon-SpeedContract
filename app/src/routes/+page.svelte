@@ -10,14 +10,12 @@
 
     const SETTIMANE_AL_MESE = SETTIMANE_ALL_ANNO / MESI_ALL_ANNO; // 4.33
 
-    const maxOreAlMeseTeorici =
-        MAX_ORE_SETTIMANALI_ORDINARIE * SETTIMANE_AL_MESE;
+    const maxOreAlMeseTeorici = MAX_ORE_SETTIMANALI_ORDINARIE * SETTIMANE_AL_MESE;
 
     const pagaBaseEuroTeorici = 1914.9;
 
     const euroLordiOraOrdinaria = pagaBaseEuroTeorici / maxOreAlMeseTeorici;
-    const euroLordiOraStraordinaria =
-        pagaBaseEuroTeorici / (maxOreAlMeseTeorici - 1);
+    const euroLordiOraStraordinaria = pagaBaseEuroTeorici / (maxOreAlMeseTeorici - 1);
 
     let giorniWeekendNotteOrdinariLavorati = $state(12);
     let giorniTurniSupplementariLavorati = $state(0);
@@ -49,11 +47,7 @@
         let maxFeriali = 0;
 
         new Array(lunghezzaMaxThisMese).fill(null).forEach((_, thisGiorno) => {
-            const selectedGiorno = new Date(
-                annoScelto,
-                meseScelto - 1,
-                thisGiorno + 1,
-            ).getDay();
+            const selectedGiorno = new Date(annoScelto, meseScelto - 1, thisGiorno + 1).getDay();
 
             const VENERDI = 5;
             const SABATO = 6;
@@ -104,18 +98,13 @@
     const percentualeMaggiorazioneOreSupplementari = 18 / 100;
 
     let euroMaggiorazioniOreSupplementari = $derived.by(() => {
-        return (
-            pagaBaseOreSupplementari * percentualeMaggiorazioneOreSupplementari
-        );
+        return pagaBaseOreSupplementari * percentualeMaggiorazioneOreSupplementari;
     });
 
     const percentualeMaggiorazioneOreNotteSupplementari = 25 / 100;
 
     let euroMaggiorazioniOreNotteSupplementari = $derived.by(() => {
-        return (
-            pagaBaseOreSupplementari *
-            percentualeMaggiorazioneOreNotteSupplementari
-        );
+        return pagaBaseOreSupplementari * percentualeMaggiorazioneOreNotteSupplementari;
     });
 
     let euroLordiOreLavorateOrdinarieBeforeTax = $derived.by(() => {
@@ -131,146 +120,128 @@
     });
 
     let euroLordiOreLavorateTotaliBeforeTax = $derived.by(() => {
-        return (
-            euroLordiOreLavorateOrdinarieBeforeTax +
-            euroLordiOreLavorateSupplementariBeforeTax
-        );
+        return euroLordiOreLavorateOrdinarieBeforeTax + euroLordiOreLavorateSupplementariBeforeTax;
     });
 
     const percentualeTassaPensioneInps = 9.19 / 100;
 
     let euroTassaPensioneInps = $derived.by(() => {
-        return (
-            euroLordiOreLavorateTotaliBeforeTax * percentualeTassaPensioneInps
-        );
+        return euroLordiOreLavorateTotaliBeforeTax * percentualeTassaPensioneInps;
     });
 
     const percentualeTassaPossibileFuturaCassaIntegrazione = 0.15 / 100;
 
     let euroTassaPossibileFuturaCassaIntegrazione = $derived.by(() => {
         return (
-            euroLordiOreLavorateTotaliBeforeTax *
-            percentualeTassaPossibileFuturaCassaIntegrazione
+            euroLordiOreLavorateTotaliBeforeTax * percentualeTassaPossibileFuturaCassaIntegrazione
         );
     });
 
     let euroTasseTotaliSulLordoDaPagare = $derived.by(() => {
-        return (
-            euroTassaPensioneInps + euroTassaPossibileFuturaCassaIntegrazione
-        );
+        return euroTassaPensioneInps + euroTassaPossibileFuturaCassaIntegrazione;
     });
 
     let imponibileFiscaleEuroLordiAfterInpsCassaIntegrTax = $derived.by(() => {
-        return (
-            euroLordiOreLavorateTotaliBeforeTax -
-            euroTasseTotaliSulLordoDaPagare
-        );
+        return euroLordiOreLavorateTotaliBeforeTax - euroTasseTotaliSulLordoDaPagare;
     });
+
 
     let previsioneRALannua = $derived.by(() => {
-        const mesiConTredicesima = MESI_ALL_ANNO+1;
-        return (
-            imponibileFiscaleEuroLordiAfterInpsCassaIntegrTax * (mesiConTredicesima)
-        );
+        const mesiConTredicesima = MESI_ALL_ANNO + 1;
+        return imponibileFiscaleEuroLordiAfterInpsCassaIntegrTax * mesiConTredicesima;
     });
-
-    const firstScaglione = 15000;
-    const secondScaglione = 28000;
-    const thirdScaglione = 50000;
-
-    let scaglioneIRPEFattuale = firstScaglione;
 
     function convertEuroAnnoInMensile(euroAnnui: number) {
         return (euroAnnui / (GIORNI_ALL_ANNO + 1)) * lunghezzaMaxThisMese;
     }
 
     let euroTassaIRPEFLorda = $derived.by(() => {
-        if (previsioneRALannua <= secondScaglione) {
-            scaglioneIRPEFattuale = secondScaglione;
+        const scaglioniIRPEF = [28000, 50000];
+
+        if (previsioneRALannua <= scaglioniIRPEF[0]) {
             const percentualeTassaIRPEF = 23 / 100;
             const IRPEFannua = previsioneRALannua * percentualeTassaIRPEF;
             return convertEuroAnnoInMensile(IRPEFannua);
         }
 
-        if (previsioneRALannua <= thirdScaglione) {
-            scaglioneIRPEFattuale = thirdScaglione;
-            const percentualeTassaIRPEF = 35 / 100;
+        if (previsioneRALannua <= scaglioniIRPEF[1]) {
+            const percentualeTassaIRPEF = 33 / 100;
             const IRPEFannua =
-                6440 +
-                (previsioneRALannua - secondScaglione) * percentualeTassaIRPEF;
+                6440 + (previsioneRALannua - scaglioniIRPEF[0]) * percentualeTassaIRPEF;
             return convertEuroAnnoInMensile(IRPEFannua);
         }
 
-        scaglioneIRPEFattuale = Infinity;
-
         const percentualeTassaIRPEF = 43 / 100;
-        const IRPEFannua =
-            14140 +
-            (previsioneRALannua - thirdScaglione) * percentualeTassaIRPEF;
+        const IRPEFannua = 13700 + (previsioneRALannua - scaglioniIRPEF[1]) * percentualeTassaIRPEF;
         return convertEuroAnnoInMensile(IRPEFannua);
     });
 
-    let detrazioneMese15K = $derived.by(() => {
-        if (previsioneRALannua <= firstScaglione) {
+    let detrazioneMese = $derived.by(() => {
+        const scaglioniDetr = [15000, 28000, 50000];
+
+        if (previsioneRALannua <= scaglioniDetr[0]) {
             const detrazioneAnnua = 1955;
             return convertEuroAnnoInMensile(detrazioneAnnua);
         }
 
-        if (previsioneRALannua <= secondScaglione) {
-            const detrazioneAnnua =
-                1910 + 1190 * ((secondScaglione - previsioneRALannua) / 13000);
+        if (previsioneRALannua <= scaglioniDetr[1]) {
+            const detrazioneAnnua = 1910 + 1190 * ((scaglioniDetr[1] - previsioneRALannua) / 13000);
             return convertEuroAnnoInMensile(detrazioneAnnua);
         }
 
-        if (previsioneRALannua <= thirdScaglione) {
-            const detrazioneAnnua =
-                1910 * ((thirdScaglione - previsioneRALannua) / 22000);
+        if (previsioneRALannua <= scaglioniDetr[2]) {
+            const detrazioneAnnua = 1910 * ((scaglioniDetr[2] - previsioneRALannua) / 22000);
             return convertEuroAnnoInMensile(detrazioneAnnua);
         }
 
-        return 0;
+        const detrazioneAnnuaSupra50K = 0;
+        return detrazioneAnnuaSupra50K;
     });
 
     let euroTassaIRPEFNetta = $derived.by(() => {
-        return euroTassaIRPEFLorda - detrazioneMese15K;
+        return euroTassaIRPEFLorda - detrazioneMese;
     });
 
     let euroLordiAfterPayingIRPEF = $derived.by(() => {
-        return (
-            imponibileFiscaleEuroLordiAfterInpsCassaIntegrTax -
-            euroTassaIRPEFNetta
-        );
-    });
-
-    let exBonusRenziTrattamentoIntegrativo = $derived.by(() => {
-        if (!(previsioneRALannua <= firstScaglione)) return 0;
-
-        const hasDiritto = euroTassaIRPEFLorda > detrazioneMese15K - 75;
-        if (!hasDiritto) return 0;
-        return (1200 * lunghezzaMaxThisMese) / (GIORNI_ALL_ANNO + 1);
+        return imponibileFiscaleEuroLordiAfterInpsCassaIntegrTax - euroTassaIRPEFNetta;
     });
 
     let indennitaTaglioCuneoFiscale = $derived.by(() => {
         const scaglioniCuneo = [8500, 15000, 20000, 32000, 40000];
 
-        [7.1, 5.3, 4.8].forEach((thisPercentualeCuneo, thisScaglioneIndex)=> {
+        const arrayPercentualiCuneoPrimiScaglioni = [7.1, 5.3, 4.8].map((thisNumber) => {
+            return thisNumber/100;
+        });
+
+        arrayPercentualiCuneoPrimiScaglioni.forEach((thisPercentualeCuneo, thisScaglioneIndex) => {
             const thisScaglione = scaglioniCuneo[thisScaglioneIndex];
 
-            if(previsioneRALannua <= thisScaglione) {
-                return (thisPercentualeCuneo * imponibileFiscaleEuroLordiAfterInpsCassaIntegrTax);
+            if (previsioneRALannua <= thisScaglione) {
+                return thisPercentualeCuneo * imponibileFiscaleEuroLordiAfterInpsCassaIntegrTax;
             }
-        })
-        
-        if(previsioneRALannua<=scaglioniCuneo[3]) {
-          return convertEuroAnnoInMensile(1000);
+        });
+
+        if (previsioneRALannua <= scaglioniCuneo[3]) {
+            return convertEuroAnnoInMensile(1000);
         }
-           
-        if(previsioneRALannua<=scaglioniCuneo[4]) {
-              const cuneoAnnuo = ((1000)*((40000-previsioneRALannua)/8000));
-              return convertEuroAnnoInMensile(cuneoAnnuo);
-        };
-    
-        return 0;
+
+        if (previsioneRALannua <= scaglioniCuneo[4]) {
+            const cuneoAnnuo = 1000 * ((40000 - previsioneRALannua) / 8000);
+            return convertEuroAnnoInMensile(cuneoAnnuo);
+        }
+
+        const cuneoAnnuoSupra40k = 0;
+        return cuneoAnnuoSupra40k;
+    });
+
+    let exBonusRenziTrattamentoIntegrativo = $derived.by(() => {
+        const isRalBassa = previsioneRALannua <= 15000;
+        if (!isRalBassa) return 0;
+
+        const hasDiritto = euroTassaIRPEFLorda > detrazioneMese - convertEuroAnnoInMensile(75);
+        if (!hasDiritto) return 0;
+
+        return (1200 * lunghezzaMaxThisMese) / (GIORNI_ALL_ANNO + 1);
     });
 
     let euroNettiFinale = $derived.by(() => {
@@ -371,16 +342,17 @@
                     (percentualeTassaPensioneInps +
                         percentualeTassaPossibileFuturaCassaIntegrazione) *
                         100 +
-                    "% ovvero -" + euroTasseTotaliSulLordoDaPagare.toFixed(2) + "€)",
+                    "% ovvero -" +
+                    euroTasseTotaliSulLordoDaPagare.toFixed(2) +
+                    "€)",
             },
             {
                 value: euroTassaIRPEFLorda,
                 sign: "-",
-                info:
-                    "IRPEF lorda da pagare",
+                info: "IRPEF lorda da pagare",
             },
             {
-                value: detrazioneMese15K,
+                value: detrazioneMese,
                 sign: "+",
                 info: "sconto IRPEF (detrazione per contratti minori di 15K€)",
             },
@@ -388,9 +360,7 @@
                 value: euroLordiAfterPayingIRPEF,
                 sign: "=",
                 info:
-                    "euro lordi dopo aver pagato IRPEF (-" +
-                    euroTassaIRPEFNetta.toFixed(2) +
-                    "€)",
+                    "euro lordi dopo aver pagato IRPEF (-" + euroTassaIRPEFNetta.toFixed(2) + "€)",
             },
             {
                 value: exBonusRenziTrattamentoIntegrativo,
@@ -400,8 +370,7 @@
             {
                 value: indennitaTaglioCuneoFiscale,
                 sign: "+",
-                info:
-                    "indennità taglio cuneo fiscale",
+                info: "indennità taglio cuneo fiscale",
             },
             {
                 value: euroNettiFinale,
@@ -446,9 +415,7 @@
     twEuro: string,
     twDescription: string,
 )}
-    <div
-        class="bg-{thisColor}-100 p-1 px-4 flex items-baseline gap-2 flex-1 {twParent}"
-    >
+    <div class="bg-{thisColor}-100 p-1 px-4 flex items-baseline gap-2 flex-1 {twParent}">
         <span class="font-extrabold text-md text-{thisColor}-600 {twEuro}">
             {prefixEuro}{Number(value).toFixed(2)}€{suffixEuro}
         </span>
@@ -459,29 +426,11 @@
 {/snippet}
 
 {#snippet aggiungi(value: number | string, descrizione: string)}
-    {@render baseEuroSnippet(
-        value,
-        descrizione,
-        "green",
-        "+",
-        ":",
-        "ml-6",
-        "",
-        "",
-    )}
+    {@render baseEuroSnippet(value, descrizione, "green", "+", ":", "ml-6", "", "")}
 {/snippet}
 
 {#snippet sottrai(value: number | string, descrizione: string)}
-    {@render baseEuroSnippet(
-        value,
-        descrizione,
-        "red",
-        "-",
-        ":",
-        "ml-6",
-        "",
-        "",
-    )}
+    {@render baseEuroSnippet(value, descrizione, "red", "-", ":", "ml-6", "", "")}
 {/snippet}
 
 {#snippet uguale(value: number | string, descrizione: string)}
@@ -496,20 +445,15 @@
             bind:value={stringaDataScelta}
             oninput={() => {
                 const isWrongValue =
-                    giorniTurniSupplementariLavorati >
-                    conteggioTipoGiorni.maxFeriali;
+                    giorniTurniSupplementariLavorati > conteggioTipoGiorni.maxFeriali;
                 if (!isWrongValue) return;
-                giorniTurniSupplementariLavorati =
-                    conteggioTipoGiorni.maxFeriali;
+                giorniTurniSupplementariLavorati = conteggioTipoGiorni.maxFeriali;
             }}
         />
     </Card>
 
     <Card>
-        {@render viewGiorniNumber(
-            "ordinari",
-            giorniWeekendNotteOrdinariLavorati,
-        )}
+        {@render viewGiorniNumber("ordinari", giorniWeekendNotteOrdinariLavorati)}
 
         <input
             type="range"
@@ -543,9 +487,7 @@
 
     <Card class="flex flex-col overflow-y-scroll flex-1 gap-1!">
         {#each listaCalcoli as thisObj, i}
-            <div
-                class="w-full hover:scale-x-[1.01] hover:brightness-95 transition duration-200"
-            >
+            <div class="w-full hover:scale-x-[1.01] hover:brightness-95 transition duration-200">
                 {#if thisObj.sign == "+"}
                     {@render aggiungi(thisObj.value, thisObj.info)}
                 {:else if thisObj.sign == "-"}
@@ -557,9 +499,7 @@
         {/each}
     </Card>
 
-    <div
-        class="border-2 border-blue-500 rounded-2xl overflow-hidden shadow-2xl shadow-blue-500"
-    >
+    <div class="border-2 border-blue-500 rounded-2xl overflow-hidden shadow-2xl shadow-blue-500">
         {@render uguale(euroNettiFinale, "euro Netti in busta paga")}
     </div>
 </main>
