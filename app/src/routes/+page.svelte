@@ -399,7 +399,13 @@
             {
                 value: indennitaTaglioCuneoFiscale,
                 sign: "+",
-                info: "indennità taglio cuneo fiscale (per " + lunghezzaMaxThisMese + "giorni)",
+                info: "indennità taglio cuneo fiscale: scaglione RAL scelto è da [" +
+                    (thisChoosedScaglioneCuneo[0] / 1000).toFixed(0) +
+                    "K€ a " +
+                    (thisChoosedScaglioneCuneo[1] / 1000).toFixed(0) +
+                    "K€] ...invece, lo scaglione migliore è [da 0K€ a " +
+                    (scaglioniCuneo[0] / 1000).toFixed(0) +
+                    "K]",
             },
             {
                 value: exBonusRenziTrattamentoIntegrativo,
@@ -484,6 +490,7 @@
                 giorniTurniSupplementariLavorati = conteggioTipoGiorni.maxFeriali;
             }}
         />
+        <span>di {lunghezzaMaxThisMese} giorni</span>
     </Card>
 
     <Card>
