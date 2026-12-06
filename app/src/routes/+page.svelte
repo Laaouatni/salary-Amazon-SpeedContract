@@ -248,18 +248,16 @@
     let indennitaTaglioCuneoFiscale = $derived.by(() => {
         const scaglioniCuneo = [8500, 15000, 20000, 32000, 40000];
 
-        let percentualeCuneo;
-
         if (previsioneRALannua <= scaglioniCuneo[0]) {
-            percentualeCuneo = 7.1 / 100;
+            const percentualeCuneo = 7.1 / 100;
             return (percentualeCuneo * imponibileFiscaleEuroLordiAfterInpsCassaIntegrTax);
         }
         if (previsioneRALannua <= scaglioniCuneo[1]) {
-            percentualeCuneo= 5.3 / 100;
+            const percentualeCuneo= 5.3 / 100;
             return (percentualeCuneo * imponibileFiscaleEuroLordiAfterInpsCassaIntegrTax);
         }
         if(previsioneRALannua<= scaglioniCuneo[2]) {
-            percentualeCuneo= 4.8 / 100;
+            const percentualeCuneo= 4.8 / 100;
             return (percentualeCuneo * imponibileFiscaleEuroLordiAfterInpsCassaIntegrTax);
         }
         
