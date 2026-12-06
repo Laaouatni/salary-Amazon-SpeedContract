@@ -301,6 +301,10 @@
         sign: "+" | "-" | "=";
     };
 
+    let fraseFinaleNetto = $derived.by(() => {
+return "euro netti in busta paga (paghi " + euroTasseTotaleNettePagate.toFixed(2) + "€ di tasse ovvero ti rimane il " + percentualeEuroRimastiNettiDalLordo.toFixed(2) + "% del tuo stipendio lordo quindi sei pagato " + euroOraNetteFinali.toFixed(2) + "€/ora)";
+})
+
     let listaCalcoli: typeObjectCalcolo[] = $derived.by(() => {
         return [
             {
@@ -441,7 +445,7 @@
             {
                 value: euroNettiFinale,
                 sign: "=",
-                info: "euro netti in busta paga (paghi " + euroTasseTotaleNettePagate + "€ di tasse ovvero ti rimane il " + percentualeEuroRimastiNettiDalLordo + "% del tuo stipendio lordo quindi sei pagato " + euroOraNetteFinali + "€/ora)" ,
+                info: fraseFinaleNetto
             },
         ];
     });
@@ -567,7 +571,7 @@
     </Card>
 
     <div class="border-2 border-blue-500 rounded-2xl overflow-hidden shadow-2xl shadow-blue-500">
-        {@render uguale(euroNettiFinale, "euro netti in busta paga (paghi " + euroTasseTotaleNettePagate + "€ di tasse ovvero ti rimane il " + percentualeEuroRimastiNettiDalLordo + "% del tuo stipendio lordo quindi sei pagato " + euroOraNetteFinali + "€/ora)")}
+        {@render uguale(euroNettiFinale, fraseFinaleNetto )}
     </div>
 </main>
 
