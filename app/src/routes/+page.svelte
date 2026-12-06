@@ -154,8 +154,8 @@
         return (euroAnnui / (GIORNI_ALL_ANNO + 1)) * lunghezzaMaxThisMese;
     }
 
-    let thisChoosedScaglioneIRPEF = [0, Infinity];
     const scaglioniIRPEF = [28000, 50000];
+    let thisChoosedScaglioneIRPEF = [0, scaglioniIRPEF[0]];;
 
     let euroTassaIRPEFLorda = $derived.by(() => {
         if (previsioneRALannua <= scaglioniIRPEF[0]) {
@@ -179,23 +179,30 @@
         return convertEuroAnnoInMensile(IRPEFannua);
     });
 
+    const scaglioniDetr = [15000, 28000, 50000];
+    let thisChoosedScaglioneDetrazione = [0, scaglioniDetr[0]];
+
     let detrazioneMese = $derived.by(() => {
-        const scaglioniDetr = [15000, 28000, 50000];
 
         if (previsioneRALannua <= scaglioniDetr[0]) {
+            thisChoosedScaglioneDetrazione =[0, scaglioniDetr[0]];
             const detrazioneAnnua = 1955;
             return convertEuroAnnoInMensile(detrazioneAnnua);
         }
 
         if (previsioneRALannua <= scaglioniDetr[1]) {
+            thisChoosedScaglioneDetrazione =[scaglioniDetr[0], scaglioniDetr[1]];
             const detrazioneAnnua = 1910 + 1190 * ((scaglioniDetr[1] - previsioneRALannua) / 13000);
             return convertEuroAnnoInMensile(detrazioneAnnua);
         }
 
         if (previsioneRALannua <= scaglioniDetr[2]) {
+            thisChoosedScaglioneDetrazione = [scaglioniDetr[1], scaglioniDetr[2]];
             const detrazioneAnnua = 1910 * ((scaglioniDetr[2] - previsioneRALannua) / 22000);
             return convertEuroAnnoInMensile(detrazioneAnnua);
         }
+
+        thisChoosedScaglioneDetrazione = [scaglioniDetr[2], Infinity];;
 
         const detrazioneAnnuaSupra50K = 0;
         return detrazioneAnnuaSupra50K;
@@ -366,7 +373,13 @@
             {
                 value: detrazioneMese,
                 sign: "+",
-                info: "sconto IRPEF (detrazione per contratti minori di 15K€)",
+                info: "sconto IRPEF (detrazione): scaglione RAL scelto è da [" +
+                    (thisChoosedScaglioneDetrazione[0] / 1000).toFixed(0) +
+                    "K€ a " +
+                    (thisChoosedScaglioneDetrazione[1] / 1000).toFixed(0) +
+                    "K€] ...invece, lo scaglione migliore è [da 0K€ a " +
+                    (scaglioniDetr[0] / 1000).toFixed(0) +
+                    "K]",
             },
             {
                 value: euroLordiAfterPayingIRPEF,
