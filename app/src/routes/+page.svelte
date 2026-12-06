@@ -183,7 +183,6 @@
     let thisChoosedScaglioneDetrazione = [0, scaglioniDetr[0]];
 
     let detrazioneMese = $derived.by(() => {
-
         if (previsioneRALannua <= scaglioniDetr[0]) {
             thisChoosedScaglioneDetrazione =[0, scaglioniDetr[0]];
             const detrazioneAnnua = 1955;
@@ -216,8 +215,10 @@
         return imponibileFiscaleEuroLordiAfterInpsCassaIntegrTax - euroTassaIRPEFNetta;
     });
 
+    const scaglioniCuneo = [8500, 15000, 20000, 32000, 40000];
+    let thisChoosedScaglioneCuneo = [0, scaglioniCuneo[0]];
+
     let indennitaTaglioCuneoFiscale = $derived.by(() => {
-        const scaglioniCuneo = [8500, 15000, 20000, 32000, 40000];
 
         const arrayPercentualiCuneoPrimiScaglioni = [7.1, 5.3, 4.8].map((thisNumber) => {
             return thisNumber / 100;
@@ -227,18 +228,26 @@
             const thisScaglione = scaglioniCuneo[thisScaglioneIndex];
 
             if (previsioneRALannua <= thisScaglione) {
+                thisChoosedScaglioneCuneo = [
+                    thisScaglioneIndex == 0 ? 0 : scaglioniCuneo[thisScaglioneIndex-1],
+                    thisScaglioneIndex == (scaglioniCuneo.length-1) ? Infinity : thisScaglione
+                ];
                 return thisPercentualeCuneo * imponibileFiscaleEuroLordiAfterInpsCassaIntegrTax;
             }
         });
 
         if (previsioneRALannua <= scaglioniCuneo[3]) {
+            thisChoosedScaglioneCuneo = [scaglioniCuneo[2], scaglioniCuneo[3]];
             return convertEuroAnnoInMensile(1000);
         }
 
         if (previsioneRALannua <= scaglioniCuneo[4]) {
+            thisChoosedScaglioneCuneo = [scaglioniCuneo[3], scaglioniCuneo[4]];
             const cuneoAnnuo = 1000 * ((40000 - previsioneRALannua) / 8000);
             return convertEuroAnnoInMensile(cuneoAnnuo);
         }
+
+        thisChoosedScaglioneCuneo = [scaglioniCuneo[4], Infinity];
 
         const cuneoAnnuoSupra40k = 0;
         return cuneoAnnuoSupra40k;
@@ -390,7 +399,7 @@
             {
                 value: indennitaTaglioCuneoFiscale,
                 sign: "+",
-                info: "indennità taglio cuneo fiscale",
+                info: "indennità taglio cuneo fiscale (per " + lunghezzaMaxThisMese + "giorni)",
             },
             {
                 value: exBonusRenziTrattamentoIntegrativo,
