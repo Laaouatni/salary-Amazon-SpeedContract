@@ -146,8 +146,9 @@
     });
 
     let previsioneRALannua = $derived.by(() => {
-        const mesiConTredicesima = MESI_ALL_ANNO + 1;
-        return imponibileFiscaleEuroLordiAfterInpsCassaIntegrTax * mesiConTredicesima;
+        // const mesiConTredicesima = MESI_ALL_ANNO + 1;
+        // return imponibileFiscaleEuroLordiAfterInpsCassaIntegrTax * mesiConTredicesima;
+        return imponibileFiscaleEuroLordiAfterInpsCassaIntegrTax * MESI_ALL_ANNO;
     });
 
     function convertEuroAnnoInMensile(euroAnnui: number) {
