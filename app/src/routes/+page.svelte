@@ -388,14 +388,14 @@
                     "euro lordi dopo aver pagato IRPEF (-" + euroTassaIRPEFNetta.toFixed(2) + "€)",
             },
             {
-                value: exBonusRenziTrattamentoIntegrativo,
-                sign: "+",
-                info: "trattamento integrativo ovvero ex Bonus Renzi",
-            },
-            {
                 value: indennitaTaglioCuneoFiscale,
                 sign: "+",
                 info: "indennità taglio cuneo fiscale",
+            },
+            {
+                value: exBonusRenziTrattamentoIntegrativo,
+                sign: "+",
+                info: "trattamento integrativo ovvero ex Bonus Renzi",
             },
             {
                 value: euroNettiFinale,
