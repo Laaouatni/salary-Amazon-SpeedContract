@@ -155,11 +155,11 @@
     }
 
     const scaglioniIRPEF = [28000, 50000];
-    let thisChoosedScaglioneIRPEF = [0, scaglioniIRPEF[0]];;
+    let thisChoosedScaglioneIRPEF = [0, scaglioniIRPEF[0]];
 
     let euroTassaIRPEFLorda = $derived.by(() => {
         if (previsioneRALannua <= scaglioniIRPEF[0]) {
-            thisChoosedScaglioneIRPEF = [0,scaglioniIRPEF[0]];
+            thisChoosedScaglioneIRPEF = [0, scaglioniIRPEF[0]];
             const percentualeTassaIRPEF = 23 / 100;
             const IRPEFannua = previsioneRALannua * percentualeTassaIRPEF;
             return convertEuroAnnoInMensile(IRPEFannua);
@@ -184,13 +184,13 @@
 
     let detrazioneMese = $derived.by(() => {
         if (previsioneRALannua <= scaglioniDetr[0]) {
-            thisChoosedScaglioneDetrazione =[0, scaglioniDetr[0]];
+            thisChoosedScaglioneDetrazione = [0, scaglioniDetr[0]];
             const detrazioneAnnua = 1955;
             return convertEuroAnnoInMensile(detrazioneAnnua);
         }
 
         if (previsioneRALannua <= scaglioniDetr[1]) {
-            thisChoosedScaglioneDetrazione =[scaglioniDetr[0], scaglioniDetr[1]];
+            thisChoosedScaglioneDetrazione = [scaglioniDetr[0], scaglioniDetr[1]];
             const detrazioneAnnua = 1910 + 1190 * ((scaglioniDetr[1] - previsioneRALannua) / 13000);
             return convertEuroAnnoInMensile(detrazioneAnnua);
         }
@@ -201,7 +201,7 @@
             return convertEuroAnnoInMensile(detrazioneAnnua);
         }
 
-        thisChoosedScaglioneDetrazione = [scaglioniDetr[2], Infinity];;
+        thisChoosedScaglioneDetrazione = [scaglioniDetr[2], Infinity];
 
         const detrazioneAnnuaSupra50K = 0;
         return detrazioneAnnuaSupra50K;
@@ -219,18 +219,34 @@
     let thisChoosedScaglioneCuneo = [0, scaglioniCuneo[0]];
 
     let indennitaTaglioCuneoFiscale = $derived.by(() => {
-
         const arrayPercentualiCuneoPrimiScaglioni = [7.1, 5.3, 4.8].map((thisNumber) => {
             return thisNumber / 100;
         });
+
+        for (
+            let thisScaglioneIndex = 0;
+            thisScaglioneIndex < arrayPercentualiCuneoPrimiScaglioni.length;
+            thisScaglioneIndex++
+        ) {
+            const thisPercentualeCuneo = arrayPercentualiCuneoPrimiScaglioni[thisScaglioneIndex];
+            const thisScaglione = scaglioniCuneo[thisScaglioneIndex];
+
+            if (previsioneRALannua <= thisScaglione) {
+                thisChoosedScaglioneCuneo = [
+                    thisScaglioneIndex == 0 ? 0 : scaglioniCuneo[thisScaglioneIndex - 1],
+                    thisScaglioneIndex == scaglioniCuneo.length - 1 ? Infinity : thisScaglione,
+                ];
+                return thisPercentualeCuneo * imponibileFiscaleEuroLordiAfterInpsCassaIntegrTax;
+            }
+        }
 
         arrayPercentualiCuneoPrimiScaglioni.forEach((thisPercentualeCuneo, thisScaglioneIndex) => {
             const thisScaglione = scaglioniCuneo[thisScaglioneIndex];
 
             if (previsioneRALannua <= thisScaglione) {
                 thisChoosedScaglioneCuneo = [
-                    thisScaglioneIndex == 0 ? 0 : scaglioniCuneo[thisScaglioneIndex-1],
-                    thisScaglioneIndex == (scaglioniCuneo.length-1) ? Infinity : thisScaglione
+                    thisScaglioneIndex == 0 ? 0 : scaglioniCuneo[thisScaglioneIndex - 1],
+                    thisScaglioneIndex == scaglioniCuneo.length - 1 ? Infinity : thisScaglione,
                 ];
                 return thisPercentualeCuneo * imponibileFiscaleEuroLordiAfterInpsCassaIntegrTax;
             }
@@ -382,7 +398,8 @@
             {
                 value: detrazioneMese,
                 sign: "+",
-                info: "sconto IRPEF (detrazione): scaglione RAL scelto è da [" +
+                info:
+                    "sconto IRPEF (detrazione): scaglione RAL scelto è da [" +
                     (thisChoosedScaglioneDetrazione[0] / 1000).toFixed(0) +
                     "K€ a " +
                     (thisChoosedScaglioneDetrazione[1] / 1000).toFixed(0) +
@@ -399,7 +416,8 @@
             {
                 value: indennitaTaglioCuneoFiscale,
                 sign: "+",
-                info: "indennità taglio cuneo fiscale: scaglione RAL scelto è da [" +
+                info:
+                    "indennità taglio cuneo fiscale: scaglione RAL scelto è da [" +
                     (thisChoosedScaglioneCuneo[0] / 1000).toFixed(0) +
                     "K€ a " +
                     (thisChoosedScaglioneCuneo[1] / 1000).toFixed(0) +
