@@ -199,16 +199,18 @@
             return convertEuroAnnoInMensile(detrazioneAnnua);
         }
 
+const extra = previsioneRALannua > 25000 && previsioneRALannua <= 35000 ? 65 : 0;
+
         if (previsioneRALannua <= scaglioniDetr[1]) {
             thisChoosedScaglioneDetrazione = [scaglioniDetr[0], scaglioniDetr[1]];
             const detrazioneAnnua = 1910 + 1190 * ((scaglioniDetr[1] - previsioneRALannua) / 13000);
-            return convertEuroAnnoInMensile(detrazioneAnnua);
+            return convertEuroAnnoInMensile(detrazioneAnnua+extra);
         }
 
         if (previsioneRALannua <= scaglioniDetr[2]) {
             thisChoosedScaglioneDetrazione = [scaglioniDetr[1], scaglioniDetr[2]];
             const detrazioneAnnua = 1910 * ((scaglioniDetr[2] - previsioneRALannua) / 22000);
-            return convertEuroAnnoInMensile(detrazioneAnnua);
+            return convertEuroAnnoInMensile(detrazioneAnnua+extra);
         }
 
         thisChoosedScaglioneDetrazione = [scaglioniDetr[2], Infinity];
@@ -218,7 +220,8 @@
     });
 
     let euroTassaIRPEFNetta = $derived.by(() => {
-        return euroTassaIRPEFLorda - detrazioneMese;
+       return Math.max(0, euroTassaIRPEFLorda - detrazioneMese);
+       // return euroTassaIRPEFLorda - detrazioneMese;
     });
 
     let euroLordiAfterPayingIRPEF = $derived.by(() => {
