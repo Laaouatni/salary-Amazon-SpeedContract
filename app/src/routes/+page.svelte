@@ -558,8 +558,15 @@ return "euro netti in busta paga (paghi " + euroTasseTotaleNettePagate.toFixed(2
             max={conteggioTipoGiorni.maxFeriali}
             class="flex-1"
             bind:value={giorniTurniSupplementariLavorati}
+            list="giorniTurniSupplementariLavorati"
             step={1}
         />
+
+        <datalist id="giorniTurniSupplementariLavorati">
+            {#each [1, 2, 3, 5, 6, 8, 9, 11, 12, 14, 15, 17, 18, 19] as thisTickNumber}
+                <option value={thisTickNumber}></option>
+            {/each}
+        </datalist>
     </Card>
 
     <Card class="flex flex-col overflow-y-scroll flex-1 gap-1!">
