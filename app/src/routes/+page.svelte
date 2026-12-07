@@ -563,7 +563,7 @@ return "euro netti in busta paga (paghi " + euroTasseTotaleNettePagate.toFixed(2
         />
 
         <datalist id="giorniTurniSupplementariLavorati">
-            {#each [2, 3, 5, 6, 8, 9, 11, 12, 14, 15, 17, 18] as thisTickNumber}
+            {#each [2, 4,6,8,10,12,14,16,18] as thisTickNumber}
                 <option value={thisTickNumber}></option>
             {/each}
         </datalist>
