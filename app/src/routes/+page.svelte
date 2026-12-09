@@ -216,10 +216,9 @@
       return detrazioneAnnuaSupra50K;
    });
 
-   let euroTassaIRPEFNetta = $derived.by(() => {
-      return Math.max(0, euroTassaIRPEFLorda - detrazioneMese);
-      // return euroTassaIRPEFLorda - detrazioneMese;
-   });
+   let detrazioneUsata = $derived(Math.min(detrazioneMese, euroTassaIRPEFLorda));
+
+   let euroTassaIRPEFNetta = $derived(euroTassaIRPEFLorda - detrazioneUsata);
 
    let euroLordiAfterPayingIRPEF = $derived.by(() => {
       return imponibileFiscaleEuroLordiAfterInpsCassaIntegrTax - euroTassaIRPEFNetta;
@@ -417,7 +416,7 @@
                "K]",
          },
          {
-            value: detrazioneMese,
+            value: detrazioneUsata,
             sign: "+",
             info:
                "sconto IRPEF (detrazione): scaglione RAL scelto è da [" +
@@ -426,7 +425,7 @@
                (thisChoosedScaglioneDetrazione[1] / 1000).toFixed(0) +
                "K€] ...invece, lo scaglione migliore è [da 0K€ a " +
                (scaglioniDetr[0] / 1000).toFixed(0) +
-               "K]",
+               "K] quindi ti spetta " + detrazioneMese.toFixed(2) + "€ di cui in usi solo " + detrazioneUsata + "€ visto che la somma tra IRPEF lorda e Sconto deve essere sempre negativo o uguale a zero",
          },
          {
             value: euroLordiAfterPayingIRPEF,
