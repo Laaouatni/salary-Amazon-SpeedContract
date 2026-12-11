@@ -448,7 +448,7 @@ onMount(() => {
                (thisChoosedScaglioneDetrazione[1] / 1000).toFixed(0) +
                "K€] ...invece, lo scaglione migliore è [da 0K€ a " +
                (scaglioniDetr[0] / 1000).toFixed(0) +
-               "K] quindi ti spetta " + detrazioneMese.toFixed(2) + "€ di cui in usi solo " + detrazioneUsata.toFixed(2) + "€ visto che la somma tra IRPEF lorda e Sconto deve essere sempre negativo o uguale a zero (quindi non usi circa " + (detrazioneMese-detrazioneUsata).toFixed(2) + "€ perché molto probabilmente hai lavorato pochi giorni)",
+               "K]" + (detrazioneMese == detrazioneUsata ? "" : (" quindi ti spetta " + detrazioneMese.toFixed(2) + "€ di cui in usi solo " + detrazioneUsata.toFixed(2) + "€ visto che la somma tra IRPEF lorda e Sconto deve essere sempre negativo o uguale a zero (quindi non usi circa " + (detrazioneMese-detrazioneUsata).toFixed(2) + "€ perché molto probabilmente hai lavorato pochi giorni)")),
          },
          {
             value: euroLordiAfterPayingIRPEF,
