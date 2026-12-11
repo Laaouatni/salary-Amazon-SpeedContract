@@ -152,11 +152,10 @@
       return euroLordiOreLavorateTotaliBeforeTax - euroTasseTotaliSulLordoDaPagare;
    });
 
-   let previsioneRALannua = $derived.by(() => {
-      // const mesiConTredicesima = MESI_ALL_ANNO + 1;
-      // return imponibileFiscaleEuroLordiAfterInpsCassaIntegrTax * mesiConTredicesima;
-      return imponibileFiscaleEuroLordiAfterInpsCassaIntegrTax * MESI_ALL_ANNO;
-   });
+let mensilita = $state(13);
+
+let previsioneRALannua = $derived(imponibileFiscaleEuroLordiAfterInpsCassaIntegrTax * mensilita,
+);
 
    function convertEuroAnnoInMensile(euroAnnui: number) {
       return (euroAnnui / (GIORNI_ALL_ANNO + 1)) * lunghezzaMaxThisMese;
@@ -166,6 +165,9 @@
    let thisChoosedScaglioneIRPEF = [0, scaglioniIRPEF[0]];
 
    let euroTassaIRPEFLorda = $derived.by(() => {
+// la ritenuta mensile usa gli scaglioni annui / 12 anche con 13 o 14 mensilità
+const previsioneRALannua = imponibileFiscaleEuroLordiAfterInpsCassaIntegrTax * MESI_ALL_ANNO;
+
       if (previsioneRALannua <= scaglioniIRPEF[0]) {
          thisChoosedScaglioneIRPEF = [0, scaglioniIRPEF[0]];
          const percentualeTassaIRPEF = 23 / 100;
@@ -563,6 +565,32 @@
          {/each}
       </datalist>
    </Card>
+
+<Card>
+   <div class="flex gap-2">
+      <div class="text-xs">
+         <div>Mensilità</div>
+         <div>ALL'ANNO</div>
+      </div>
+      <b class="text-3xl">{mensilita}</b>
+   </div>
+
+   <input
+      type="range"
+      min={12}
+      max={14}
+      step={1}
+      class="flex-1"
+      bind:value={mensilita}
+      list="mensilita"
+   />
+
+   <datalist id="mensilita">
+      <option value={12}></option>
+      <option value={13}></option>
+      <option value={14}></option>
+   </datalist>
+</Card>
 
    <Card class="flex flex-col overflow-y-scroll flex-1 gap-1!">
       {#each listaCalcoli as thisObj, i}
