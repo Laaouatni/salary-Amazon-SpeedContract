@@ -1,5 +1,6 @@
 <script lang="ts">
    import Card from "#lib/components/Card.svelte";
+   import { onMount, tick } from "svelte";
 
    const GIORNI_ALLA_SETTIMANA = 7;
    const GIORNI_ALL_ANNO = 364;
@@ -317,6 +318,26 @@ const previsioneRALannua = imponibileFiscaleEuroLordiAfterInpsCassaIntegrTax * M
       );
    });
 
+let pagina: HTMLElement;
+let riquadro: HTMLElement;
+
+function adattaZoom() {
+   let min = 0.4;
+   let max = 1.2;
+   for (let i = 0; i < 8; i++) {
+      const prova = (min + max) / 2;
+      pagina.style.zoom = String(prova);
+      // altezza con lo scroll <= altezza visibile: ci sta
+      if (riquadro.scrollHeight <= riquadro.clientHeight) min = prova;
+      else max = prova;
+   }
+   pagina.style.zoom = String(min);
+}
+
+onMount(() => {
+   adattaZoom();
+});
+
    let listaCalcoli: typeObjectCalcolo[] = $derived.by(() => {
       return [
          {
@@ -458,60 +479,6 @@ const previsioneRALannua = imponibileFiscaleEuroLordiAfterInpsCassaIntegrTax * M
          },
       ];
    });
-
-
-
-import { onMount, tick } from "svelte";
-import { Tween, prefersReducedMotion } from "svelte/motion";
-import { cubicInOut } from "svelte/easing";
-import { fly } from "svelte/transition";
-
-let pagina: HTMLElement;
-let riquadro: HTMLElement;
-
-function adattaZoom() {
-   let min = 0.4;
-   let max = 1.2;
-   for (let i = 0; i < 8; i++) {
-      const prova = (min + max) / 2;
-      pagina.style.zoom = String(prova);
-      // altezza con lo scroll <= altezza visibile: ci sta
-      if (riquadro.scrollHeight <= riquadro.clientHeight) min = prova;
-      else max = prova;
-   }
-   pagina.style.zoom = String(min);
-}
-
-let pronto = $state(false);
-
-onMount(async () => {
-   pronto = true;
-   await tick();
-   adattaZoom();
-});
-
-function suggerisciScroll(box: HTMLElement) {
-   if (prefersReducedMotion.current) return;
-
-   const y = new Tween(0, { duration: 1200, easing: cubicInOut });
-   let finito = false;
-   const ferma = () => (finito = true);
-   box.addEventListener("pointerdown", ferma);
-   box.addEventListener("wheel", ferma);
-
-   $effect(() => {
-      const posizione = y.current;
-      if (!finito) box.scrollTop = posizione;
-   });
-
-   const timer = setTimeout(async () => {
-      await y.set(box.scrollHeight - box.clientHeight);
-      await y.set(0);
-      ferma();
-   }, 1000);
-
-   return () => clearTimeout(timer);
-}
 </script>
 
 {#snippet dontUseIsNeededForTailwind()}
@@ -572,7 +539,7 @@ function suggerisciScroll(box: HTMLElement) {
 
 <svelte:window onresize={adattaZoom} />
 
-<main bind:this={pagina} class="p-2 gap-3 flex flex-col">
+<main bind:this={pagina} class="p-2 gap-3 flex flex-col" onchange={() => tick().then(adattaZoom)}>
    <Card>
       <span class="text-md">mese stipendio: </span>
       <input
@@ -649,20 +616,12 @@ function suggerisciScroll(box: HTMLElement) {
 </Card>
 
 <Card class="flex flex-col flex-1 min-h-0">
-   <div
-      class="flex flex-col gap-1 flex-1 min-h-0 w-full overflow-y-auto overflow-x-hidden"
-      bind:this={riquadro}
-   >
-      {#if pronto}
-         {#each listaCalcoli as thisObj, i}
-            <div
-               class="w-full hover:scale-x-[1.01] hover:brightness-95 transition duration-200"
-               in:fly|global={{
-                  x: -30,
-                  duration: prefersReducedMotion.current ? 0 : 600,
-                  delay: prefersReducedMotion.current ? 0 : i * (600/10),
-               }}
-            >
+      <div
+         class="flex flex-col gap-1 flex-1 min-h-0 w-full overflow-y-auto overflow-x-hidden"
+         bind:this={riquadro}
+      >
+         {#each listaCalcoli as thisObj}
+            <div class="w-full hover:scale-x-[1.01] hover:brightness-95 transition duration-200">
                {#if thisObj.sign == "+"}
                   {@render aggiungi(thisObj.value, thisObj.info)}
                {:else if thisObj.sign == "-"}
@@ -672,29 +631,8 @@ function suggerisciScroll(box: HTMLElement) {
                {/if}
             </div>
          {/each}
-      {/if}
-   </div>
-</Card>
-
-
-
-
-<!--
-   <Card class="flex flex-col overflow-y-scroll flex-1 gap-1!">
-      {#each listaCalcoli as thisObj, i}
-         <div class="w-full hover:scale-x-[1.01] hover:brightness-95 transition duration-200">
-            {#if thisObj.sign == "+"}
-               {@render aggiungi(thisObj.value, thisObj.info)}
-            {:else if thisObj.sign == "-"}
-               {@render sottrai(thisObj.value, thisObj.info)}
-            {:else if thisObj.sign == "="}
-               {@render uguale(thisObj.value, thisObj.info)}
-            {/if}
-         </div>
-      {/each}
+      </div>
    </Card>
-
--->
 
    <div class="border-2 border-blue-500 rounded-2xl overflow-hidden shadow-2xl shadow-blue-500">
       {@render uguale(euroNettiFinale, fraseFinaleNetto)}
