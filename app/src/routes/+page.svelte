@@ -322,8 +322,8 @@ let pagina: HTMLElement;
 let riquadro: HTMLElement;
 
 function adattaZoom() {
-   let min = 0.4;
-   let max = 1.2;
+   let min = 0.3;
+   let max = 1.7;
    for (let i = 0; i < 8; i++) {
       const prova = (min + max) / 2;
       pagina.style.zoom = String(prova);
