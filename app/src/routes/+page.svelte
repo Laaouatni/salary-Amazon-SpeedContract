@@ -461,14 +461,33 @@ const previsioneRALannua = imponibileFiscaleEuroLordiAfterInpsCassaIntegrTax * M
 
 
 
-import { onMount } from "svelte";
+import { onMount, tick } from "svelte";
 import { Tween, prefersReducedMotion } from "svelte/motion";
 import { cubicInOut } from "svelte/easing";
 import { fly } from "svelte/transition";
 
+let pagina: HTMLElement;
+let riquadro: HTMLElement;
+
+function adattaZoom() {
+   let min = 0.4;
+   let max = 1.2;
+   for (let i = 0; i < 8; i++) {
+      const prova = (min + max) / 2;
+      pagina.style.zoom = String(prova);
+      // altezza con lo scroll <= altezza visibile: ci sta
+      if (riquadro.scrollHeight <= riquadro.clientHeight) min = prova;
+      else max = prova;
+   }
+   pagina.style.zoom = String(min);
+}
+
 let pronto = $state(false);
-onMount(() => {
+
+onMount(async () => {
    pronto = true;
+   await tick();
+   adattaZoom();
 });
 
 function suggerisciScroll(box: HTMLElement) {
@@ -551,7 +570,9 @@ function suggerisciScroll(box: HTMLElement) {
    {@render baseEuroSnippet(value, descrizione, "blue", "=", ":", "", "", "")}
 {/snippet}
 
-<main class="p-2 gap-3 flex flex-col zoom-[0.67]">
+<svelte:window onresize={adattaZoom} />
+
+<main bind:this={pagina} class="p-2 gap-3 flex flex-col zoom-[0.67]">
    <Card>
       <span class="text-md">mese stipendio: </span>
       <input
@@ -630,7 +651,7 @@ function suggerisciScroll(box: HTMLElement) {
 <Card class="flex flex-col flex-1 min-h-0">
    <div
       class="flex flex-col gap-1 flex-1 min-h-0 w-full overflow-y-auto overflow-x-hidden"
-      {@attach suggerisciScroll}
+      {@attach suggerisciScroll} bind:this={riquadro}
    >
       {#if pronto}
          {#each listaCalcoli as thisObj, i}
