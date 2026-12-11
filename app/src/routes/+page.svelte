@@ -651,7 +651,7 @@ function suggerisciScroll(box: HTMLElement) {
 <Card class="flex flex-col flex-1 min-h-0">
    <div
       class="flex flex-col gap-1 flex-1 min-h-0 w-full overflow-y-auto overflow-x-hidden"
-      {@attach suggerisciScroll} bind:this={riquadro}
+      bind:this={riquadro}
    >
       {#if pronto}
          {#each listaCalcoli as thisObj, i}
@@ -659,8 +659,8 @@ function suggerisciScroll(box: HTMLElement) {
                class="w-full hover:scale-x-[1.01] hover:brightness-95 transition duration-200"
                in:fly|global={{
                   x: -30,
-                  duration: prefersReducedMotion.current ? 0 : 300,
-                  delay: prefersReducedMotion.current ? 0 : i * 40,
+                  duration: prefersReducedMotion.current ? 0 : 600,
+                  delay: prefersReducedMotion.current ? 0 : i * (600/10),
                }}
             >
                {#if thisObj.sign == "+"}
