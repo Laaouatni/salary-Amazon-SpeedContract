@@ -551,7 +551,7 @@ function suggerisciScroll(box: HTMLElement) {
    {@render baseEuroSnippet(value, descrizione, "blue", "=", ":", "", "", "")}
 {/snippet}
 
-<main class="p-2 gap-3 flex flex-col">
+<main class="p-2 gap-3 flex flex-col zoom-[0.67]">
    <Card>
       <span class="text-md">mese stipendio: </span>
       <input
