@@ -17,8 +17,14 @@
 https://github.com/user-attachments/assets/f6477c87-ebfd-4f44-87b1-8b7ad58a2726
 
 
+[![Architecture diagram of laaouatni/esamejsontomermaid](https://gitdiagram.com/laaouatni/esamejsontomermaid/diagram.png)](https://gitdiagram.com/laaouatni/esamejsontomermaid?utm_source=readme&utm_medium=picture)
+
+-----
+-----
 
 <img width="1600" height="2383" alt="Anteprima del simulatore Amazon Speed Contract" src="https://github.com/user-attachments/assets/946184fc-d99d-4c25-8841-6d568744dbc7" />
+
+
 
 > **Nota importante:** questa applicazione è uno **strumento di stima personale** basato sui dati inseriti e sulle percentuali configurate nel codice. Non è una busta paga ufficiale, non sostituisce consulenti fiscali o paghe, e non deve essere utilizzata come dichiarazione fiscale definitiva.
 
