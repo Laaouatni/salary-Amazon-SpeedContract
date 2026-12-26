@@ -1,4 +1,5 @@
 # Amazon Speed Contract — Salary Calculator
+![Repository views](https://visitor-badge.laobi.icu/badge?page_id=Laaouatni/salary-Amazon-SpeedContract)
 
 <div align="center">
 
