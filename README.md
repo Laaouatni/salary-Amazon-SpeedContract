@@ -16,11 +16,6 @@
 
 https://github.com/user-attachments/assets/f6477c87-ebfd-4f44-87b1-8b7ad58a2726
 
-
------
-
-[![Architecture diagram of laaouatni/salary-amazon-speedcontract](https://gitdiagram.com/laaouatni/salary-amazon-speedcontract/diagram.png)](https://gitdiagram.com/laaouatni/salary-amazon-speedcontract?utm_source=readme&utm_medium=picture)
-
 -----
 
 <img width="1600" height="2383" alt="Anteprima del simulatore Amazon Speed Contract" src="https://github.com/user-attachments/assets/946184fc-d99d-4c25-8841-6d568744dbc7" />
